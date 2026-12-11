@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/getUser";
 
+export const dynamic = "force-dynamic";
+
 export default async function ProfilePage() {
   const user = await getUser();
 
@@ -17,7 +19,7 @@ export default async function ProfilePage() {
   }
 
   if (user.role === "ADMIN") {
-    redirect("/admin");
+    redirect("/admin/dashboard");
   }
 
   redirect("/");

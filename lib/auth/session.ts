@@ -34,6 +34,9 @@ export async function requireRole(role: "OWNER" | "WORKER" | "ADMIN") {
       role === "OWNER" ? "/login?role=OWNER" : role === "WORKER" ? "/login?role=WORKER" : "/login?role=ADMIN"
     );
   }
-  if (session.role !== role) redirect("/");
+  // Galat role wala apne hi dashboard par jaye
+  if (session.role !== role) {
+    redirect(session.role === "OWNER" ? "/owner/dashboard" : session.role === "WORKER" ? "/worker/dashboard" : "/admin/dashboard");
+  }
   return session;
 }

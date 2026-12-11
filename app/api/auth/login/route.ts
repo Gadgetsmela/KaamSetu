@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
+import { phoneVariants } from "@/lib/utils/phone";
 
 export async function POST(req: Request) {
   try {
@@ -20,17 +21,17 @@ export async function POST(req: Request) {
     const user = await prisma.user.findFirst({
       where: {
         OR: [
-          { phone: identifier },
-          { phone: `+${identifier}` },
-          { email: identifier },
+          // "9876543210", "+91 98765 43210" sab chalega
+          ...phoneVariants(String(identifier)).map((phone) => ({ phone })),
+          { email: { equals: String(identifier).trim(), mode: "insensitive" as const } },
         ],
       },
     });
 
     if (!user) {
       return NextResponse.json(
-        { success: false, message: "User not found" },
-        { status: 404 }
+        { success: false, message: "Phone number ya password galat hai" },
+        { status: 401 }
       );
     }
 
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
 
     if (!validPassword) {
       return NextResponse.json(
-        { success: false, message: "Invalid credentials" },
+        { success: false, message: "Phone number ya password galat hai" },
         { status: 401 }
       );
     }

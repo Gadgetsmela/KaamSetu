@@ -1,12 +1,10 @@
 import prisma from "@/lib/prisma";
-import { getUser } from "@/lib/getUser";
+import { requireRole } from "@/lib/auth/session";
 
 export default async function WorkerNotificationsPage() {
-  const user = await getUser();
-
-if (!user) {
-  return <div>Unauthorized</div>;
-}
+  // Login nahi hai to seedha login page par bhej dega (khali "Please login again" nahi)
+  const session = await requireRole("WORKER");
+  const user = { userId: session.userId, name: session.name };
 
 const userId = user.userId;
 

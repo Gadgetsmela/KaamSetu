@@ -1,6 +1,6 @@
 import Link from "next/link";
 import prisma from "@/lib/prisma";
-import { getUser } from "@/lib/getUser";
+import { requireRole } from "@/lib/auth/session";
 import {
   CheckCircle,
   ClipboardList,
@@ -13,15 +13,9 @@ import SmartTrustCard from "@/components/worker/SmartTrustCard";
 export const dynamic = "force-dynamic";
 
 export default async function WorkerDashboard() {
-  const user = await getUser();
-
-  if (!user) {
-    return (
-      <div className="rounded-2xl border border-yellow-500/30 bg-black/40 p-6 text-white">
-        Please login again.
-      </div>
-    );
-  }
+  // Login nahi hai to seedha login page par bhej dega (khali "Please login again" nahi)
+  const session = await requireRole("WORKER");
+  const user = { userId: session.userId, name: session.name };
 
   const workerProfile = await prisma.workerProfile.findUnique({
     where: {
