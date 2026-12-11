@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { prisma } from "@/lib/prisma";
+import prisma from "@/lib/prisma";
 import { getSessionFromRequest } from "@/lib/auth/session";
 import { createJobSchema } from "@/lib/validations/job";
 import { fail, ok } from "@/lib/utils/response";
@@ -23,19 +23,31 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const session = await getSessionFromRequest(request);
-  if (!session || session.role !== "OWNER") return fail("Only owners can post jobs", 403);
+  if (!session) return fail("Session khatam ho gaya. Dobara login karein.", 401);
+  if (session.role !== "OWNER") return fail("Sirf owner job post kar sakte hain", 403);
 
-  const body = await request.json();
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return fail("Invalid request body");
+  }
+
   const parsed = createJobSchema.safeParse(body);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input");
 
-  const job = await prisma.job.create({
-    data: {
-      ...parsed.data,
-      requiredDateTime: new Date(parsed.data.requiredDateTime),
-      ownerId: session.userId
-    }
-  });
+  try {
+    const job = await prisma.job.create({
+      data: {
+        ...parsed.data,
+        requiredDateTime: new Date(parsed.data.requiredDateTime),
+        ownerId: session.userId
+      }
+    });
 
-  return ok(job, 201);
+    return ok(job, 201);
+  } catch (error) {
+    console.error("CREATE_JOB_ERROR:", error);
+    return fail("Job save nahi hua. Thodi der baad try karein.", 500);
+  }
 }

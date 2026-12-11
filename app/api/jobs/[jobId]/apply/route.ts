@@ -1,38 +1,91 @@
-import { NextRequest } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { getSessionFromRequest } from "@/lib/auth/session";
-import { applyJobSchema } from "@/lib/validations/job";
-import { fail, ok } from "@/lib/utils/response";
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
+import jwt from "jsonwebtoken";
+import { ApplicationStatus } from "@prisma/client";
 
-export async function POST(request: NextRequest, { params }: { params: Promise<{ jobId: string }> }) {
-  const session = await getSessionFromRequest(request);
-  if (!session || session.role !== "WORKER") return fail("Only workers can apply", 403);
+export async function POST(
+  req: NextRequest,
+  context: { params: Promise<{ jobId: string }> }
+) {
+  try {
+    const { jobId } = await context.params;
 
-  const { jobId } = await params;
-  const body = await request.json();
-  const parsed = applyJobSchema.safeParse(body);
-  if (!parsed.success) return fail(parsed.error.issues[0]?.message || "Invalid input");
+    const token = req.cookies.get("kaamsetu_token")?.value;
 
-  const job = await prisma.job.findUnique({ where: { id: jobId } });
-  if (!job) return fail("Job not found", 404);
-
-  const existing = await prisma.jobApplication.findUnique({
-    where: { jobId_workerId: { jobId, workerId: session.userId } }
-  });
-  if (existing) return fail("You have already applied", 409);
-
-  const application = await prisma.jobApplication.create({
-    data: { ...parsed.data, jobId, workerId: session.userId }
-  });
-
-  await prisma.notification.create({
-    data: {
-      userId: job.ownerId,
-      type: "APPLICATION_NEW",
-      title: "New application received",
-      body: `${session.name} applied to ${job.title}`
+    if (!token) {
+      return NextResponse.json(
+        { success: false, message: "Please login as worker first" },
+        { status: 401 }
+      );
     }
-  });
 
-  return ok(application, 201);
+    let decoded: { id: string; role: string };
+
+    try {
+      decoded = jwt.verify(
+        token,
+        process.env.JWT_SECRET || "dev-secret"
+      ) as { id: string; role: string };
+    } catch {
+      return NextResponse.json(
+        { success: false, message: "Invalid login token. Please login again." },
+        { status: 401 }
+      );
+    }
+
+    if (!decoded.id) {
+      return NextResponse.json(
+        { success: false, message: "Invalid user session. Please login again." },
+        { status: 401 }
+      );
+    }
+
+    if (decoded.role !== "WORKER") {
+      return NextResponse.json(
+        { success: false, message: "Only worker can apply for jobs" },
+        { status: 403 }
+      );
+    }
+
+    const job = await prisma.job.findUnique({
+      where: { id: jobId },
+    });
+
+    if (!job) {
+      return NextResponse.json(
+        { success: false, message: "Job not found" },
+        { status: 404 }
+      );
+    }
+
+    const application = await prisma.jobApplication.upsert({
+      where: {
+        jobId_workerId: {
+          jobId,
+          workerId: decoded.id,
+        },
+      },
+      update: {
+        status: ApplicationStatus.APPLIED,
+      },
+      create: {
+        jobId,
+        workerId: decoded.id,
+        status: ApplicationStatus.APPLIED,
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "Applied successfully ✅",
+      data: application,
+    });
+  } catch (error) {
+    console.error("APPLY JOB ERROR:", error);
+
+    return NextResponse.json(
+      { success: false, message: "Apply failed. Check terminal error." },
+      { status: 500 }
+    );
+  }
 }

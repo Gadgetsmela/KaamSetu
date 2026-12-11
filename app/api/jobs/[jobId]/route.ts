@@ -1,17 +1,41 @@
-import { NextRequest } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { fail, ok } from "@/lib/utils/response";
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
 
-export async function GET(_: NextRequest, { params }: { params: Promise<{ jobId: string }> }) {
-  const { jobId } = await params;
-  const job = await prisma.job.findUnique({
-    where: { id: jobId },
-    include: {
-      owner: { select: { name: true, phone: true } },
-      applications: { include: { worker: { select: { name: true } } } }
+export async function GET(
+  request: NextRequest,
+  context: { params: Promise<{ jobId: string }> }
+) {
+  try {
+    const { jobId } = await context.params;
+
+    if (!jobId) {
+      return NextResponse.json(
+        { success: false, message: "Job ID missing" },
+        { status: 400 }
+      );
     }
-  });
 
-  if (!job) return fail("Job not found", 404);
-  return ok(job);
+    const job = await prisma.job.findUnique({
+      where: { id: jobId },
+    });
+
+    if (!job) {
+      return NextResponse.json(
+        { success: false, message: "Job not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: job,
+    });
+  } catch (error) {
+    console.error("JOB DETAIL ERROR:", error);
+
+    return NextResponse.json(
+      { success: false, message: "Server error" },
+      { status: 500 }
+    );
+  }
 }

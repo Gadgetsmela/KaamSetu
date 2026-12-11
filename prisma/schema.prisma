@@ -30,12 +30,19 @@ enum JobStatus {
   CANCELLED
 }
 
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum ApplicationStatus {
   APPLIED
   SHORTLISTED
   REJECTED
   ACCEPTED
   WITHDRAWN
+  CANCELLED
 }
 
 enum BookingStatus {
@@ -57,188 +64,294 @@ enum NotificationType {
 }
 
 model User {
-  id                  String         @id @default(cuid())
-  phone               String         @unique
-  email               String?        @unique
-  passwordHash        String
-  role                Role
-  name                String
-  languagePreference  String         @default("en")
-  isActive            Boolean        @default(true)
-  createdAt           DateTime       @default(now())
-  updatedAt           DateTime       @updatedAt
+  id                 String   @id @default(cuid())
+  phone              String   @unique
+  email              String?  @unique
+  passwordHash       String
+  role               Role
+  name               String
+  languagePreference String   @default("en")
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
-  ownerProfile        OwnerProfile?
-  workerProfile       WorkerProfile?
-
-  jobs                Job[]          @relation("OwnerJobs")
-  applications        JobApplication[]
-  workerBookings      Booking[]      @relation("WorkerBookings")
-  givenReviews        Review[]       @relation("GivenReviews")
-  receivedReviews     Review[]       @relation("ReceivedReviews")
-  sentMessages        Message[]      @relation("SentMessages")
-  receivedMessages    Message[]      @relation("ReceivedMessages")
-  notifications       Notification[]
-  adminActions        AdminAction[]  @relation("AdminActor")
-  savedJobs           SavedJob[]
+  ownerProfile     OwnerProfile?
+  workerProfile    WorkerProfile?
+  googleId         String?           @unique
+  profileImage     String?
+  jobs             Job[]             @relation("OwnerJobs")
+  applications     JobApplication[]
+  workerBookings   Booking[]         @relation("WorkerBookings")
+  ownerBookings    Booking[]         @relation("OwnerBookings")
+  givenReviews     Review[]          @relation("GivenReviews")
+  receivedReviews  Review[]          @relation("ReceivedReviews")
+  sentMessages     Message[]         @relation("SentMessages")
+  receivedMessages Message[]         @relation("ReceivedMessages")
+  notifications    Notification[]
+  supportTickets   SupportTicket[]
+  emergencyReports EmergencyReport[]
+  adminActions     AdminAction[]     @relation("AdminActor")
+  savedJobs        SavedJob[]
 }
 
 model OwnerProfile {
-  id            String    @id @default(cuid())
-  userId        String    @unique
-  organization  String?
-  address       String?
-  whatsapp      String?
-  verificationBadge Boolean @default(false)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id String @id @default(cuid())
 
-  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  businessName String?
+  ownerName    String?
+  businessType String?
+  gstNumber    String?
+
+  address String?
+  city    String?
+  state   String?
+  pincode String?
+
+  website String?
+  about   String?
+
+  profilePhotoUrl String?
+  coverImageUrl   String?
+
+  isVerifiedOwner Boolean @default(false)
+
+  phoneVerified    Boolean @default(false)
+  emailVerified    Boolean @default(false)
+  aadhaarVerified  Boolean @default(false)
+  businessVerified Boolean @default(false)
+
+  trustScore        Int @default(0)
+  spamRiskScore     Int @default(0)
+  profileCompletion Int @default(0)
+
+  totalJobsPosted   Int @default(0)
+  completedBookings Int @default(0)
+
+  averageRating Float @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model WorkerProfile {
-  id                  String    @id @default(cuid())
-  userId              String    @unique
-  location            String
-  skills              String[]
-  experienceYears     Int       @default(0)
-  expectedWage        Int
-  availability        String
-  profilePhotoUrl     String?
-  idVerificationStatus String   @default("PENDING")
-  bio                 String?
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  id     String @id @default(cuid())
+  userId String @unique
 
-  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name  String?
+  phone String?
+  city  String?
+
+  location        String?
+  skills          String[] @default([])
+  experienceYears Int      @default(0)
+  expectedWage    Int      @default(0)
+  availability    String?
+
+  profilePhotoUrl String?
+  bio             String?
+
+  aadhaarNumber   String?
+  aadhaarFrontUrl String?
+  aadhaarBackUrl  String?
+
+  verificationStatus VerificationStatus @default(PENDING)
+  verifiedAt         DateTime?
+  trustScore Int @default(0)
+  profileStrength Int @default(0)
+
+  isVerified    Boolean @default(false)
+  verifiedBadge Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Job {
-  id                  String          @id @default(cuid())
-  ownerId             String
-  title               String
-  category            String
-  description         String
-  budgetMin           Int
-  budgetMax           Int
-  location            String
-  requiredDateTime    DateTime
-  workersRequired     Int
-  skillRequirement    String[]
-  contactPreference   String
-  urgency             JobUrgency
-  imageUrls           String[]
-  status              JobStatus       @default(POSTED)
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
+  id                String     @id @default(cuid())
+  ownerId           String
+  title             String
+  category          String
+  description       String
+  budgetMin         Int
+  budgetMax         Int
+  location          String
+  requiredDateTime  DateTime
+  workersRequired   Int
+  skillRequirement  String[]
+  contactPreference String
+  urgency           JobUrgency
+  imageUrls         String[]
+  status            JobStatus  @default(POSTED)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
 
-  owner               User            @relation("OwnerJobs", fields: [ownerId], references: [id], onDelete: Cascade)
-  applications        JobApplication[]
-  bookings            Booking[]
-  reviews             Review[]
-  messages            Message[]
-  savedBy             SavedJob[]
+  owner        User             @relation("OwnerJobs", fields: [ownerId], references: [id], onDelete: Cascade)
+  applications JobApplication[]
+  bookings     Booking[]
+  messages     Message[]
+  savedBy      SavedJob[]
 
   @@index([category, location, urgency])
 }
 
 model JobApplication {
-  id                  String            @id @default(cuid())
-  jobId               String
-  workerId            String
-  coverMessage        String?
-  proposedWage        Int?
-  status              ApplicationStatus @default(APPLIED)
-  createdAt           DateTime          @default(now())
-  updatedAt           DateTime          @updatedAt
+  id           String            @id @default(cuid())
+  jobId        String
+  workerId     String
+  coverMessage String?
+  proposedWage Int?
+  status       ApplicationStatus @default(APPLIED)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 
-  job                 Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  worker              User              @relation(fields: [workerId], references: [id], onDelete: Cascade)
-  booking             Booking?
+  job     Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  worker  User     @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  booking Booking?
 
   @@unique([jobId, workerId])
 }
 
 model Booking {
-  id                  String        @id @default(cuid())
-  jobId               String
-  applicationId       String        @unique
-  workerId            String
-  ownerId             String
-  status              BookingStatus @default(CONFIRMED)
-  progressNote        String?
-  confirmedAt         DateTime      @default(now())
-  completedAt         DateTime?
-  createdAt           DateTime      @default(now())
-  updatedAt           DateTime      @updatedAt
+  id String @id @default(cuid())
 
-  job                 Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  application         JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  worker              User          @relation("WorkerBookings", fields: [workerId], references: [id], onDelete: Cascade)
+  jobId         String
+  workerId      String
+  ownerId       String
+  applicationId String? @unique
+
+  status BookingStatus @default(CONFIRMED)
+
+  otp           String?
+  otpVerified   Boolean   @default(false)
+  otpVerifiedAt DateTime?
+
+  scheduledAt DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
+
+  ownerNote  String?
+  workerNote String?
+
+  finalAmount   Int?
+  platformFee   Int?
+  paymentStatus String @default("PENDING")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  job         Job             @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  worker      User            @relation("WorkerBookings", fields: [workerId], references: [id], onDelete: Cascade)
+  owner       User            @relation("OwnerBookings", fields: [ownerId], references: [id], onDelete: Cascade)
+  application JobApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@index([workerId])
+  @@index([ownerId])
+  @@index([jobId])
+  @@index([status])
+}
+
+enum ReviewType {
+  OWNER_TO_WORKER
+  WORKER_TO_OWNER
 }
 
 model Review {
-  id                  String      @id @default(cuid())
-  jobId               String
-  bookingId           String      @unique
-  reviewerId          String
-  revieweeId          String
-  rating              Int
-  comment             String?
-  createdAt           DateTime    @default(now())
+  id         String     @id @default(cuid())
+  reviewerId String
+  revieweeId String
+  type       ReviewType
+  rating     Int
+  comment    String?
+  isVisible  Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
 
-  job                 Job         @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  reviewer            User        @relation("GivenReviews", fields: [reviewerId], references: [id], onDelete: Cascade)
-  reviewee            User        @relation("ReceivedReviews", fields: [revieweeId], references: [id], onDelete: Cascade)
+  reviewer User @relation("GivenReviews", fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewee User @relation("ReceivedReviews", fields: [revieweeId], references: [id], onDelete: Cascade)
+
+  @@index([revieweeId])
+  @@index([reviewerId])
+  @@index([type])
 }
 
 model Message {
-  id                  String      @id @default(cuid())
-  jobId               String
-  senderId            String
-  receiverId          String
-  content             String
-  createdAt           DateTime    @default(now())
+  id         String   @id @default(cuid())
+  jobId      String
+  senderId   String
+  receiverId String
+  content    String
+  createdAt  DateTime @default(now())
 
-  job                 Job         @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  sender              User        @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver            User        @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  job      Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  sender   User @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
 }
 
 model Notification {
-  id                  String            @id @default(cuid())
-  userId              String
-  type                NotificationType
-  title               String
-  body                String
-  isRead              Boolean           @default(false)
-  metadata            Json?
-  createdAt           DateTime          @default(now())
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  isRead    Boolean          @default(false)
+  metadata  Json?
+  createdAt DateTime         @default(now())
 
-  user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model AdminAction {
-  id                  String      @id @default(cuid())
-  adminId             String
-  targetUserId        String?
-  targetJobId         String?
-  actionType          String
-  reason              String?
-  metadata            Json?
-  createdAt           DateTime    @default(now())
+  id           String   @id @default(cuid())
+  adminId      String
+  targetUserId String?
+  targetJobId  String?
+  actionType   String
+  reason       String?
+  metadata     Json?
+  createdAt    DateTime @default(now())
 
-  admin               User        @relation("AdminActor", fields: [adminId], references: [id], onDelete: Cascade)
+  admin User @relation("AdminActor", fields: [adminId], references: [id], onDelete: Cascade)
 }
 
 model SavedJob {
-  id                  String      @id @default(cuid())
-  workerId            String
-  jobId               String
-  createdAt           DateTime    @default(now())
+  id        String   @id @default(cuid())
+  workerId  String
+  jobId     String
+  createdAt DateTime @default(now())
 
-  worker              User        @relation(fields: [workerId], references: [id], onDelete: Cascade)
-  job                 Job         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  worker User @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  job    Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
   @@unique([workerId, jobId])
+}
+
+model SupportTicket {
+  id        String   @id @default(cuid())
+  userId    String
+  subject   String
+  message   String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model EmergencyReport {
+  id        String   @id @default(cuid())
+  userId    String
+  bookingId String?
+  reason    String
+  details   String?
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

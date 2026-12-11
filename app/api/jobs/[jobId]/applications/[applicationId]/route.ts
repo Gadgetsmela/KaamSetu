@@ -24,16 +24,32 @@ export async function PATCH(
   });
 
   if (status === "ACCEPTED") {
-    await prisma.booking.create({
-      data: {
-        applicationId: application.id,
-        jobId: job.id,
-        ownerId: session.userId,
-        workerId: application.workerId,
-        status: "CONFIRMED"
-      }
-    });
-  }
+    const existingBooking = await prisma.booking.findFirst({
+  where: {
+    applicationId: application.id,
+  },
+});
+
+if (existingBooking) {
+  return NextResponse.json({
+    success: false,
+    message: "Booking already exists",
+  });
+}
+  const otpCode = Math.floor(1000 + Math.random() * 9000).toString();
+
+  await prisma.booking.create({
+    data: {
+      applicationId: application.id,
+      jobId: job.id,
+      ownerId: session.userId,
+      workerId: application.workerId,
+      status: "CONFIRMED",
+      otpCode,
+      otpVerified: false,
+    },
+  });
+}
 
   await prisma.notification.create({
     data: {

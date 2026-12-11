@@ -1,26 +1,66 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-export default function WorkerBookingDetails({ params }: { params: Promise<{ bookingId: string }> }) {
-  const [message, setMessage] = useState("");
+export default function WorkerBookingsPage() {
+  const [bookings, setBookings] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const markProgress = async () => {
-    const { bookingId } = await params;
-    const res = await fetch(`/api/bookings/${bookingId}/progress`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "IN_PROGRESS", progressNote: "Worker started site work" })
-    });
-    const data = await res.json();
-    setMessage(data.success ? "Progress updated" : data.message);
-  };
+  useEffect(() => {
+    async function fetchBookings() {
+      try {
+        const res = await fetch("/api/worker/bookings", {
+          credentials: "include",
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          setBookings(data.data);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchBookings();
+  }, []);
+
+  if (loading) {
+    return <div className="p-6 font-bold text-white">Loading bookings...</div>;
+  }
 
   return (
-    <div className="rounded-xl bg-white p-4">
-      <h2 className="text-xl font-semibold">Booking Details</h2>
-      <button onClick={markProgress} className="mt-3 rounded bg-brand-500 px-3 py-2 text-white">Mark In Progress</button>
-      <p>{message}</p>
+    <div className="space-y-5 pb-28">
+      <h1 className="text-3xl font-extrabold text-white">My Bookings</h1>
+
+      {bookings.length === 0 ? (
+        <div className="card font-bold text-white">No bookings yet.</div>
+      ) : (
+        bookings.map((booking) => (
+          <div key={booking.id} className="card space-y-3">
+            <h2 className="text-xl font-bold text-white">{booking.job.title}</h2>
+
+            <p className="text-white/80">
+              📍 {booking.job.location}
+            </p>
+
+            <p className="font-bold text-yellow-300">
+              ₹{booking.job.budgetMin} - ₹{booking.job.budgetMax}
+            </p>
+
+            <p className="text-white/80">
+              Owner: {booking.owner?.name || "Owner"}
+            </p>
+
+            <span className="badge">
+              {booking.status}
+            </span>
+          </div>
+        ))
+      )}
     </div>
   );
 }
