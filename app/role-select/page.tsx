@@ -7,7 +7,6 @@ export default function RoleSelectPage() {
       <div className="grid gap-3">
         <Link href="/signup?role=OWNER" className="rounded-xl border bg-white p-4">Owner / Employer</Link>
         <Link href="/signup?role=WORKER" className="rounded-xl border bg-white p-4">Worker / Job Seeker</Link>
-        <Link href="/signup?role=ADMIN" className="rounded-xl border bg-white p-4">Admin</Link>
       </div>
     </div>
   );

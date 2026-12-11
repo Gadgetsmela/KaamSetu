@@ -1,7 +1,16 @@
-import { prisma } from "@/lib/prisma";
+import prisma from "@/lib/prisma";
+import { requireRole } from "@/lib/auth/session";
+
+export const dynamic = "force-dynamic";
 
 export default async function ApplicationsPage() {
-  const applications = await prisma.jobApplication.findMany({ include: { job: true }, orderBy: { createdAt: "desc" }, take: 20 });
+  const session = await requireRole("WORKER");
+  const applications = await prisma.jobApplication.findMany({
+    where: { workerId: session.userId },
+    include: { job: true },
+    orderBy: { createdAt: "desc" },
+    take: 20,
+  });
   return (
     <div className="space-y-2">
       <h2 className="text-xl font-semibold">My Applications</h2>

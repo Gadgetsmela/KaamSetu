@@ -85,7 +85,7 @@ export async function GET(req: NextRequest) {
         role: user.role || "WORKER",
         name: user.name,
       },
-      process.env.JWT_SECRET || "kaamsetu_secret",
+      process.env.JWT_SECRET!,
       { expiresIn: "7d" }
     );
 
@@ -93,7 +93,7 @@ export async function GET(req: NextRequest) {
 
     response.cookies.set("kaamsetu_token", token, {
       httpOnly: true,
-      secure: false,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,

@@ -39,7 +39,7 @@ export async function POST(
       where: { id: bookingId },
       include: {
         job: true,
-        worker: true,
+        worker: { select: { id: true, name: true, phone: true, profileImage: true } },
       },
     });
 
@@ -74,7 +74,7 @@ export async function POST(
       );
     }
 
-    if (booking.otpCode !== otpCode) {
+    if (!booking.otp || booking.otp !== otpCode) {
       return NextResponse.json(
         { success: false, message: "Invalid OTP" },
         { status: 400 }
@@ -85,7 +85,8 @@ export async function POST(
       where: { id: bookingId },
       data: {
         otpVerified: true,
-        otpStartedAt: new Date(),
+        otpVerifiedAt: new Date(),
+        startedAt: new Date(),
         status: "IN_PROGRESS",
       },
     });

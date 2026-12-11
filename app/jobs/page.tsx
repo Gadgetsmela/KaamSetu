@@ -1,3 +1,4 @@
+import prisma from "@/lib/prisma";
 import JobsFilterClient from "@/components/jobs/JobsFilterClient";
 import {
   Briefcase,
@@ -6,20 +7,19 @@ import {
   Sparkles,
 } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
+// Seedha database se (pehle localhost:3000/api/jobs ko fetch karta tha, jo Vercel par nahi chalta)
 async function getJobs() {
   try {
-    const res = await fetch(
-      `${
-        process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-      }/api/jobs`,
-      {
-        cache: "no-store",
-      }
-    );
-
-    const data = await res.json();
-
-    return data.data as any[];
+    const jobs = await prisma.job.findMany({
+      where: { status: { notIn: ["COMPLETED", "CANCELLED"] } },
+      orderBy: { createdAt: "desc" },
+      include: { owner: { select: { name: true } } },
+      take: 100,
+    });
+    // Client component ko plain JSON jaisa data (Date -> string), jaisa API deta tha
+    return JSON.parse(JSON.stringify(jobs)) as any[];
   } catch (error) {
     console.error("Jobs fetch error:", error);
     return [];

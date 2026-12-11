@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 
-function clearToken(res: NextResponse) {
-  res.cookies.set("token", "", {
+// Login (app/api/auth/login) yahi naam ki cookie set karta hai
+const SESSION_COOKIE = "kaamsetu_token";
+
+function clearSession(res: NextResponse) {
+  res.cookies.set(SESSION_COOKIE, "", {
     httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 0,
   });
@@ -11,15 +16,10 @@ function clearToken(res: NextResponse) {
 
 // Navbar ka Logout button POST bhejta hai
 export async function POST() {
-  return clearToken(
-    NextResponse.json({
-      success: true,
-      message: "Logged out",
-    })
+  return clearSession(
+    NextResponse.json({ success: true, message: "Logged out" })
   );
 }
 
-// URL bar mein /api/auth/logout kholne par bhi logout ho jaye
-export async function GET(req: Request) {
-  return clearToken(NextResponse.redirect(new URL("/login", req.url)));
-}
+// GET handler jaan-boojh kar nahi hai: Next.js <Link> prefetch GET bhejta hai,
+// jisse user apne aap logout ho jata. Logout hamesha POST (button) se karein.

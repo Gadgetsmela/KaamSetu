@@ -1,12 +1,16 @@
 import prisma from "@/lib/prisma";
 import ApplicationActions from "@/components/jobs/ApplicationActions";
 import VerifiedBadge from "@/components/VerifiedBadge";
+import { requireRole } from "@/lib/auth/session";
+
+export const dynamic = "force-dynamic";
 
 export default async function OwnerJobDetailPage({
   params,
 }: {
   params: Promise<{ jobid: string; id?: string }>;
 }) {
+  const session = await requireRole("OWNER");
   const resolvedParams = await params;
   const jobId = resolvedParams.jobid || resolvedParams.id;
 
@@ -16,8 +20,15 @@ export default async function OwnerJobDetailPage({
       applications: {
         include: {
           worker: {
-            include: {
-              workerProfile: true,
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              profileImage: true,
+              // Aadhaar number/photos owner ko nahi bhejne
+              workerProfile: {
+                omit: { aadhaarNumber: true, aadhaarFrontUrl: true, aadhaarBackUrl: true },
+              },
             },
           },
         },
@@ -25,7 +36,8 @@ export default async function OwnerJobDetailPage({
     },
   });
 
-  if (!job) {
+  // Dusre owner ki job nahi dikhani
+  if (!job || job.ownerId !== session.userId) {
     return <div className="p-4 text-white">Job not found</div>;
   }
 

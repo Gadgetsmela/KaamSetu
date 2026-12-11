@@ -1,5 +1,6 @@
 import Link from "next/link";
 import prisma from "@/lib/prisma";
+import { requireRole } from "@/lib/auth/session";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -18,14 +19,23 @@ export default async function OwnerWorkerProfilePage({
 }: {
   params: Promise<{ workerId: string }>;
 }) {
+  await requireRole("OWNER");
   const { workerId } = await params;
 
   const worker = await prisma.user.findUnique({
+    // Sirf worker role wale users; passwordHash/email/Aadhaar owner ko nahi
     where: {
       id: workerId,
+      role: "WORKER",
     },
-    include: {
-      workerProfile: true,
+    select: {
+      id: true,
+      name: true,
+      phone: true,
+      profileImage: true,
+      workerProfile: {
+        omit: { aadhaarNumber: true, aadhaarFrontUrl: true, aadhaarBackUrl: true },
+      },
       receivedReviews: {
         select: {
           rating: true,

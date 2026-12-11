@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
 import { verifyToken } from "./jwt";
@@ -20,4 +21,19 @@ export async function getSessionFromCookies() {
   } catch {
     return null;
   }
+}
+
+/**
+ * Server pages ke liye: login + sahi role zaroori.
+ * Login nahi hai to login page, galat role hai to home page par bhej deta hai.
+ */
+export async function requireRole(role: "OWNER" | "WORKER" | "ADMIN") {
+  const session = await getSessionFromCookies();
+  if (!session) {
+    redirect(
+      role === "OWNER" ? "/login?role=OWNER" : role === "WORKER" ? "/login?role=WORKER" : "/login?role=ADMIN"
+    );
+  }
+  if (session.role !== role) redirect("/");
+  return session;
 }

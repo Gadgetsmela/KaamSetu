@@ -24,7 +24,7 @@ async function main() {
       passwordHash,
       role: Role.OWNER,
       name: "Ravi Constructions",
-      ownerProfile: { create: { organization: "Ravi Constructions", whatsapp: "+919900000001" } }
+      ownerProfile: { create: { businessName: "Ravi Constructions", ownerName: "Ravi" } }
     }
   });
 

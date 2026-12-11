@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     res.cookies.set("kaamsetu_token", token, {
       httpOnly: true,
       sameSite: "lax",
-      secure: false,
+      secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });

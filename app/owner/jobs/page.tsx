@@ -1,7 +1,15 @@
-import { prisma } from "@/lib/prisma";
+import prisma from "@/lib/prisma";
+import { requireRole } from "@/lib/auth/session";
+
+export const dynamic = "force-dynamic";
 
 export default async function OwnerJobsPage() {
-  const jobs = await prisma.job.findMany({ include: { applications: true }, orderBy: { createdAt: "desc" } });
+  const session = await requireRole("OWNER");
+  const jobs = await prisma.job.findMany({
+    where: { ownerId: session.userId },
+    include: { applications: true },
+    orderBy: { createdAt: "desc" },
+  });
 
   return (
     <div className="space-y-2">

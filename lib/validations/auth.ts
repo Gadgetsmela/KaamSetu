@@ -5,7 +5,10 @@ export const registerSchema = z.object({
   phone: z.string().min(8),
   email: z.string().email().optional().or(z.literal("")),
   password: z.string().min(8),
-  role: z.enum(["OWNER", "WORKER", "ADMIN"])
+  // ADMIN khud signup nahi kar sakta. Admin account database/seed se banayein.
+  role: z.enum(["OWNER", "WORKER"], {
+    errorMap: () => ({ message: "Role OWNER ya WORKER hona chahiye" }),
+  })
 });
 
 export const loginSchema = z.object({

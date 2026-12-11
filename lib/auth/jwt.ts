@@ -1,6 +1,11 @@
 import { SignJWT, jwtVerify } from "jose";
 
-const secret = new TextEncoder().encode(process.env.JWT_SECRET || "dev-secret-change");
+function getSecret() {
+  const value = process.env.JWT_SECRET;
+  // Kamzor default secret se koi bhi nakli login token bana sakta hai, isliye fallback nahi
+  if (!value) throw new Error("JWT_SECRET missing in .env.local");
+  return new TextEncoder().encode(value);
+}
 
 export type SessionPayload = {
   userId: string;
@@ -13,10 +18,10 @@ export async function signToken(payload: SessionPayload) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(secret);
+    .sign(getSecret());
 }
 
 export async function verifyToken(token: string) {
-  const result = await jwtVerify(token, secret);
+  const result = await jwtVerify(token, getSecret());
   return result.payload as SessionPayload;
 }

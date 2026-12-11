@@ -98,9 +98,9 @@ export default async function WorkerDashboard() {
 
   const verificationLabel = workerProfile?.isVerified
     ? "✅ Verified Worker"
-    : workerProfile?.idVerificationStatus === "REJECTED"
+    : workerProfile?.verificationStatus === "REJECTED"
     ? "❌ Verification Rejected"
-    : workerProfile?.idVerificationStatus === "APPROVED"
+    : workerProfile?.verificationStatus === "APPROVED"
     ? "✅ Verification Approved"
     : "⏳ Verification Pending";
 
@@ -250,7 +250,7 @@ export default async function WorkerDashboard() {
                   <span>📍 {job.location || "Location not added"}</span>
 
                   <span>
-                    💰 {job.wage ? `₹${job.wage}` : "Wage not added"}
+                    💰 {job.budgetMax ? `₹${job.budgetMin} - ₹${job.budgetMax}` : "Wage not added"}
                   </span>
                 </div>
 

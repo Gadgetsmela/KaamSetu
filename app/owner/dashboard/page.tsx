@@ -1,6 +1,8 @@
 import OwnerAnalytics from "@/components/charts/OwnerAnalytics";
 import Link from "next/link";
+import type { Route } from "next";
 import prisma from "@/lib/prisma";
+import { requireRole } from "@/lib/auth/session";
 import {
   ArrowRight,
   Bell,
@@ -17,12 +19,17 @@ import {
   Zap,
 } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export default async function OwnerDashboard() {
+  const session = await requireRole("OWNER");
+
   const jobs = await prisma.job.findMany({
+    where: { ownerId: session.userId },
     include: {
       applications: {
         include: {
-          worker: true,
+          worker: { select: { id: true, name: true, phone: true, profileImage: true } },
         },
       },
     },
@@ -167,7 +174,7 @@ export default async function OwnerDashboard() {
         />
 
         <QuickAction
-          href="/owner/notifications"
+          href="/notifications"
           title="Alerts"
           icon="🔔"
         />
@@ -413,7 +420,7 @@ function QuickAction({
   title,
   icon,
 }: {
-  href: string;
+  href: Route;
   title: string;
   icon: string;
 }) {

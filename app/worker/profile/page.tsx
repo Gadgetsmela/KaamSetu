@@ -508,7 +508,7 @@ export default function WorkerProfilePage() {
 
       <textarea
         className="w-full rounded-xl bg-white/10 p-4"
-        placeholder={tr.workerBio || "Tell owners about your work experience"}
+        placeholder="Tell owners about your work experience"
         rows={4}
         value={form.bio}
         onChange={(e) => updateForm("bio", e.target.value)}

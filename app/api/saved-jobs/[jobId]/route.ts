@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { getSessionFromRequest } from "@/lib/auth/session";
-import { prisma } from "@/lib/prisma";
+import prisma from "@/lib/prisma";
 import { fail, ok } from "@/lib/utils/response";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ jobId: string }> }) {

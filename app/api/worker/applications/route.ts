@@ -1,47 +1,23 @@
-import { NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
-import { cookies } from "next/headers";
-import { prisma } from "@/lib/db";
+import { NextRequest } from "next/server";
+import prisma from "@/lib/prisma";
+import { getSessionFromRequest } from "@/lib/auth/session";
+import { fail, ok } from "@/lib/utils/response";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const session = await getSessionFromRequest(req);
+  if (!session) return fail("Please login again", 401);
+  if (session.role !== "WORKER") return fail("Sirf worker apni applications dekh sakta hai", 403);
+
   try {
-    const token = cookies().get("kaamsetu_token")?.value;
-
-    if (!token) {
-      return NextResponse.json({
-        success: false,
-        message: "Unauthorized"
-      }, { status: 401 });
-    }
-
-    const decoded: any = jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    );
-
     const applications = await prisma.jobApplication.findMany({
-      where: {
-        workerId: decoded.id
-      },
-      include: {
-        job: true
-      },
-      orderBy: {
-        createdAt: "desc"
-      }
+      where: { workerId: session.userId },
+      include: { job: true },
+      orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json({
-      success: true,
-      data: applications
-    });
-
+    return ok(applications);
   } catch (error) {
-    console.error(error);
-
-    return NextResponse.json({
-      success: false,
-      message: "Server error"
-    }, { status: 500 });
+    console.error("WORKER APPLICATIONS ERROR:", error);
+    return fail("Server error", 500);
   }
 }

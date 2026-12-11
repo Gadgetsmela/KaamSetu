@@ -58,7 +58,7 @@ export default function Navbar() {
     user?.role === "OWNER"
       ? "/owner/profile"
       : user?.role === "ADMIN"
-        ? "/admin"
+        ? "/admin/dashboard"
         : "/worker/profile";
 
   return (
@@ -91,7 +91,7 @@ export default function Navbar() {
           {user ? (
             <>
               <Link
-                href="/worker/notifications"
+                href={user.role === "WORKER" ? "/worker/notifications" : "/notifications"}
                 className="relative flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/10 text-yellow-300 shadow-[0_0_18px_rgba(250,204,21,0.25)] hover:bg-yellow-400 hover:text-black"
               >
                 <Bell size={20} />

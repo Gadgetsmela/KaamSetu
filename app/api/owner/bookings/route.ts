@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import prisma from "@/lib/prisma";
 import { getUser } from "@/lib/getUser";
 
 export async function GET() {
@@ -19,7 +19,7 @@ export async function GET() {
       },
       include: {
         job: true,
-        worker: true,
+        worker: { select: { id: true, name: true, phone: true, profileImage: true } },
         application: true,
       },
       orderBy: {

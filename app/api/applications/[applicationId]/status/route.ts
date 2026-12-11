@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { prisma } from "@/lib/prisma";
+import prisma from "@/lib/prisma";
 import { getSessionFromRequest } from "@/lib/auth/session";
 import { fail, ok } from "@/lib/utils/response";
 
@@ -14,7 +14,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   });
 
   if (!application) return fail("Not found", 404);
-  if (session.role === "WORKER" && application.workerId !== session.userId) return fail("Forbidden", 403);
+  const isWorker = application.workerId === session.userId;
+  const isOwner = application.job.ownerId === session.userId;
+  if (!isWorker && !isOwner && session.role !== "ADMIN") return fail("Forbidden", 403);
   return ok(application);
 }
 export async function PATCH(
@@ -33,7 +35,7 @@ export async function PATCH(
 
   const status = body.status;
 
-  if (!["PENDING", "ACCEPTED", "REJECTED"].includes(status)) {
+  if (!["SHORTLISTED", "ACCEPTED", "REJECTED"].includes(status)) {
     return fail("Invalid status", 400);
   }
 
