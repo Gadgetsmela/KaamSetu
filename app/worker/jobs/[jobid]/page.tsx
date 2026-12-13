@@ -24,6 +24,20 @@ export default function WorkerJobDetailPage() {
       .catch(() => setViewerRole(null));
   }, []);
 
+  // Worker ne is job par pehle apply kiya hai ya nahi
+  const [applied, setApplied] = useState(false);
+  useEffect(() => {
+    if (viewerRole !== "WORKER" || !jobId) return;
+    fetch("/api/worker/applications", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.data)) {
+          setApplied(d.data.some((a: { jobId: string }) => a.jobId === jobId));
+        }
+      })
+      .catch(() => {});
+  }, [viewerRole, jobId]);
+
   useEffect(() => {
     async function fetchJob() {
       try {
@@ -71,6 +85,7 @@ export default function WorkerJobDetailPage() {
 
       if (data.success) {
         setMessage("Applied successfully ✅");
+        setApplied(true);
       } else {
         setMessage(data.message || "Apply failed");
       }
@@ -119,7 +134,13 @@ export default function WorkerJobDetailPage() {
         </p>
 
         {/* Sirf Worker ko Apply button; baaki ko saaf batayein kya karna hai */}
-        {viewerRole === "WORKER" && (
+        {viewerRole === "WORKER" && applied && (
+          <div className="rounded-xl border border-green-400/40 bg-green-500/10 p-4 font-bold text-green-300">
+            ✅ Aap is job par apply kar chuke hain. Owner ke jawab ka intezaar karein.
+          </div>
+        )}
+
+        {viewerRole === "WORKER" && !applied && (
           <button
             type="button"
             onClick={applyJob}
@@ -156,7 +177,7 @@ export default function WorkerJobDetailPage() {
           </div>
         )}
 
-        {message && (
+        {message && !applied && (
           <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4 font-bold text-yellow-300">
             {message}
           </div>
