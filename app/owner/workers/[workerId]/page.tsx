@@ -1,5 +1,7 @@
 import Link from "next/link";
 import prisma from "@/lib/prisma";
+import { redirect } from "next/navigation";
+import { getUser } from "@/lib/getUser";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -18,6 +20,10 @@ export default async function OwnerWorkerProfilePage({
 }: {
   params: Promise<{ workerId: string }>;
 }) {
+  // Worker ka phone number sirf logged-in owner/admin ko dikhe
+  const viewer = await getUser();
+  if (!viewer || (viewer.role !== "OWNER" && viewer.role !== "ADMIN")) redirect("/login");
+
   const { workerId } = await params;
 
   const worker = await prisma.user.findUnique({

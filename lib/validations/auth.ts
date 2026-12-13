@@ -5,7 +5,9 @@ export const registerSchema = z.object({
   phone: z.string().min(8),
   email: z.string().email().optional().or(z.literal("")),
   password: z.string().min(8),
-  role: z.enum(["OWNER", "WORKER", "ADMIN"])
+  // ADMIN yahan kabhi nahi: signup form se koi bhi admin na ban sake.
+  // Admin banana ho to database me seedha role badlein.
+  role: z.enum(["OWNER", "WORKER"])
 });
 
 export const loginSchema = z.object({

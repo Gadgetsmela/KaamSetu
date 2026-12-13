@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
-import jwt from "jsonwebtoken";
+import { prisma } from "@/lib/prisma";
 import { ApplicationStatus } from "@prisma/client";
+import { getSessionFromRequest } from "@/lib/auth/session";
 
 export async function POST(
   req: NextRequest,
@@ -10,37 +10,18 @@ export async function POST(
   try {
     const { jobId } = await context.params;
 
-    const token = req.cookies.get("kaamsetu_token")?.value;
+    // Pehle yahan `decoded.id` padha jaata tha, jabki login token me `userId`
+    // hota hai. Isliye koi bhi worker job par apply nahi kar pa raha tha.
+    const session = await getSessionFromRequest(req);
 
-    if (!token) {
+    if (!session) {
       return NextResponse.json(
         { success: false, message: "Please login as worker first" },
         { status: 401 }
       );
     }
 
-    let decoded: { id: string; role: string };
-
-    try {
-      decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET || "dev-secret"
-      ) as { id: string; role: string };
-    } catch {
-      return NextResponse.json(
-        { success: false, message: "Invalid login token. Please login again." },
-        { status: 401 }
-      );
-    }
-
-    if (!decoded.id) {
-      return NextResponse.json(
-        { success: false, message: "Invalid user session. Please login again." },
-        { status: 401 }
-      );
-    }
-
-    if (decoded.role !== "WORKER") {
+    if (session.role !== "WORKER") {
       return NextResponse.json(
         { success: false, message: "Only worker can apply for jobs" },
         { status: 403 }
@@ -62,7 +43,7 @@ export async function POST(
       where: {
         jobId_workerId: {
           jobId,
-          workerId: decoded.id,
+          workerId: session.userId,
         },
       },
       update: {
@@ -70,7 +51,7 @@ export async function POST(
       },
       create: {
         jobId,
-        workerId: decoded.id,
+        workerId: session.userId,
         status: ApplicationStatus.APPLIED,
       },
     });
@@ -84,7 +65,7 @@ export async function POST(
     console.error("APPLY JOB ERROR:", error);
 
     return NextResponse.json(
-      { success: false, message: "Apply failed. Check terminal error." },
+      { success: false, message: "Apply failed. Thodi der baad try karein." },
       { status: 500 }
     );
   }

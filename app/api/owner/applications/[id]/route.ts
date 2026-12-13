@@ -1,84 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
+import { getSessionFromRequest } from "@/lib/auth/session";
+import { updateApplicationStatus } from "@/lib/applications";
 
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const body = await req.json();
-    const { id } = await params;
-
-    // application update
-    const application = await prisma.jobApplication.update({
-      where: { id },
-
-      data: {
-        status: body.status,
-      },
-
-      include: {
-        job: true,
-        worker: true,
-      },
-    });
-
-    const acceptedCount = await prisma.jobApplication.count({
-  where: {
-    jobId: application.jobId,
-    status: "ACCEPTED",
-  },
-});
-
-if (
-  body.status === "ACCEPTED" &&
-  acceptedCount >= application.job.workersNeeded
-) {
-  return Response.json(
-    {
-      success: false,
-      message: "Worker limit reached",
-    },
-    { status: 400 }
-  );
-}
-    // ACCEPTED => create booking
-    if (body.status === "ACCEPTED") {
-      const existingBooking = await prisma.booking.findFirst({
-        where: {
-          applicationId: application.id,
-        },
-      });
-
-      if (!existingBooking) {
-        await prisma.booking.create({
-          data: {
-            jobId: application.jobId,
-            applicationId: application.id,
-            workerId: application.workerId,
-            ownerId: application.job.ownerId,
-            status: "CONFIRMED",
-            otpCode: Math.floor(1000 + Math.random() * 9000).toString(),
-            otpVerified: false,
-          },
-        });
-      }
+    // Pehle is route me koi login check nahi tha: koi bhi kisi bhi
+    // application ko accept/reject kar sakta tha.
+    const session = await getSessionFromRequest(req);
+    if (!session || session.role !== "OWNER") {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    return NextResponse.json({
-      success: true,
-      data: application,
+    const { id } = await params;
+    const body = await req.json();
+
+    const result = await updateApplicationStatus({
+      ownerId: session.userId,
+      applicationId: id,
+      status: body.status,
     });
 
+    if (!result.ok) {
+      return NextResponse.json(
+        { success: false, message: result.message },
+        { status: result.status }
+      );
+    }
+
+    return NextResponse.json({ success: true, data: result.data });
   } catch (error) {
     console.error("APPLICATION PATCH ERROR:", error);
-
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Server error",
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message: "Server error" }, { status: 500 });
   }
 }

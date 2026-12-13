@@ -1,15 +1,3 @@
-import { PrismaClient } from "@prisma/client";
-
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
-
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: ["query"],
-  });
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+// Purane imports (`import { prisma } from "@/lib/db"`) ke liye.
+// Asli client lib/prisma.ts me hai, taaki app me ek hi client rahe.
+export { prisma } from "./prisma";

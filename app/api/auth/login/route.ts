@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
+import { SESSION_COOKIE, sessionCookieOptions, signToken } from "@/lib/auth/jwt";
 
 export async function POST(req: Request) {
   try {
@@ -27,33 +27,23 @@ export async function POST(req: Request) {
       },
     });
 
-    if (!user) {
-      return NextResponse.json(
-        { success: false, message: "User not found" },
-        { status: 404 }
-      );
-    }
+    // "User not found" aur "galat password" dono ka ek hi jawab, taaki koi
+    // ye pata na laga sake ki kaunsa phone number registered hai.
+    const validPassword =
+      !!user && !!user.passwordHash && (await bcrypt.compare(password, user.passwordHash));
 
-    const validPassword = await bcrypt.compare(password, user.passwordHash);
-
-    if (!validPassword) {
+    if (!user || !validPassword) {
       return NextResponse.json(
-        { success: false, message: "Invalid credentials" },
+        { success: false, message: "Phone/email ya password galat hai" },
         { status: 401 }
       );
     }
 
-    const token = jwt.sign(
-      {
-        userId: user.id,
-        role: user.role,
-        phone: user.phone,
-        email: user.email,
-        name: user.name,
-      },
-      process.env.JWT_SECRET!,
-      { expiresIn: "7d" }
-    );
+    const token = await signToken({
+      userId: user.id,
+      role: user.role,
+      name: user.name,
+    });
 
     const res = NextResponse.json({
       success: true,
@@ -66,13 +56,7 @@ export async function POST(req: Request) {
       },
     });
 
-    res.cookies.set("kaamsetu_token", token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: false,
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7,
-    });
+    res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);
 
     return res;
   } catch (error) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import cloudinary from "@/lib/cloudinary";
+import { getSessionFromRequest } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 
@@ -47,6 +48,16 @@ function uploadBuffer(buffer: Buffer): Promise<UploadResult> {
 }
 
 export async function POST(req: NextRequest) {
+  // Sirf logged-in user hi photo upload kar sake, warna koi bhi aapke
+  // Cloudinary account me files bhar sakta hai.
+  const session = await getSessionFromRequest(req);
+  if (!session) {
+    return NextResponse.json(
+      { success: false, message: "Photo upload ke liye login karein" },
+      { status: 401 }
+    );
+  }
+
   try {
     const formData = await req.formData();
     const file = formData.get("file");

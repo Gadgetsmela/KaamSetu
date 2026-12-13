@@ -59,7 +59,9 @@ export default function WorkerBookingsPage() {
             </p>
 
             <p className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-3 font-bold text-yellow-300">
-               Booking OTP: {booking.otp || "OTP not generated"}
+              {booking.otpVerified
+                ? "Kaam shuru ho gaya ✅"
+                : "Kaam par pahunch kar Owner se OTP lein aur enter karein"}
             </p>
             
             <p className="text-white/80">

@@ -1,6 +1,8 @@
 import OwnerAnalytics from "@/components/charts/OwnerAnalytics";
 import Link from "next/link";
 import prisma from "@/lib/prisma";
+import { redirect } from "next/navigation";
+import { getUser } from "@/lib/getUser";
 import {
   ArrowRight,
   Bell,
@@ -18,11 +20,16 @@ import {
 } from "lucide-react";
 
 export default async function OwnerDashboard() {
+  const user = await getUser();
+  if (!user || user.role !== "OWNER") redirect("/login");
+
+  // Sirf is owner ki jobs (pehle dashboard par sabhi owners ki jobs ginti me aati thi)
   const jobs = await prisma.job.findMany({
+    where: { ownerId: user.userId },
     include: {
       applications: {
         include: {
-          worker: true,
+          worker: { select: { id: true, name: true, phone: true, profileImage: true } },
         },
       },
     },

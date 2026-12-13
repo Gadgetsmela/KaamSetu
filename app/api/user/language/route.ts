@@ -1,29 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
-import { prisma } from "@/lib/db";
+import { prisma } from "@/lib/prisma";
+import { getUser } from "@/lib/getUser";
+
+// components/LanguageSelector.tsx ki list se match karta hai
+const ALLOWED_LANGUAGES = [
+  "en", "hi", "bn", "mr", "ta", "te", "kn", "ml", "gu", "pa", "or", "as", "ur", "ne",
+];
 
 export async function PATCH(req: NextRequest) {
   try {
-    const token = req.cookies.get("kaamsetu_token")?.value;
-
-    if (!token) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized" },
-        { status: 401 }
-      );
+    const session = await getUser();
+    if (!session) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as {
-      userId: string;
-    };
-
     const body = await req.json();
+    const lang = ALLOWED_LANGUAGES.includes(body.languagePreference)
+      ? body.languagePreference
+      : "en";
 
     const user = await prisma.user.update({
-      where: { id: decoded.userId },
-      data: {
-        languagePreference: body.languagePreference || "en",
-      },
+      where: { id: session.userId },
+      data: { languagePreference: lang },
     });
 
     return NextResponse.json({
@@ -32,6 +30,7 @@ export async function PATCH(req: NextRequest) {
       data: user.languagePreference,
     });
   } catch (error) {
+    console.error("LANGUAGE UPDATE ERROR:", error);
     return NextResponse.json(
       { success: false, message: "Language update failed" },
       { status: 500 }

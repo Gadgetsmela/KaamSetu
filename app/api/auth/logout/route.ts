@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
+import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/jwt";
 
+// Pehle "token" naam ki cookie clear hoti thi, jabki login "kaamsetu_token"
+// set karta hai, isliye logout ke baad bhi user logged-in rehta tha.
 function clearToken(res: NextResponse) {
-  res.cookies.set("token", "", {
-    httpOnly: true,
-    path: "/",
-    maxAge: 0,
-  });
+  res.cookies.set(SESSION_COOKIE, "", { ...sessionCookieOptions, maxAge: 0 });
   return res;
 }
 

@@ -1,47 +1,32 @@
 import { NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
-import { cookies } from "next/headers";
-import { prisma } from "@/lib/db";
+import { prisma } from "@/lib/prisma";
+import { getUser } from "@/lib/getUser";
 
 export async function GET() {
   try {
-    const token = cookies().get("kaamsetu_token")?.value;
+    const session = await getUser();
 
-    if (!token) {
-      return NextResponse.json({
-        success: false,
-        message: "Unauthorized"
-      }, { status: 401 });
+    if (!session || session.role !== "WORKER") {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 }
+      );
     }
 
-    const decoded: any = jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    );
-
+    // Pehle `decoded.id` (jo token me hai hi nahi) use hota tha,
+    // isliye worker ko apni applications kabhi dikhti nahi thi.
     const applications = await prisma.jobApplication.findMany({
-      where: {
-        workerId: decoded.id
-      },
-      include: {
-        job: true
-      },
-      orderBy: {
-        createdAt: "desc"
-      }
+      where: { workerId: session.userId },
+      include: { job: true },
+      orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json({
-      success: true,
-      data: applications
-    });
-
+    return NextResponse.json({ success: true, data: applications });
   } catch (error) {
-    console.error(error);
-
-    return NextResponse.json({
-      success: false,
-      message: "Server error"
-    }, { status: 500 });
+    console.error("WORKER APPLICATIONS ERROR:", error);
+    return NextResponse.json(
+      { success: false, message: "Server error" },
+      { status: 500 }
+    );
   }
 }

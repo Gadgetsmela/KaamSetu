@@ -1,51 +1,36 @@
-import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
-import { prisma } from "@/lib/db";
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getUser } from "@/lib/getUser";
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
-    const token = req.cookies.get("kaamsetu_token")?.value;
+    const session = await getUser();
 
-    if (!token) {
+    if (!session || session.role !== "WORKER") {
       return NextResponse.json(
         { success: false, message: "Unauthorized" },
         { status: 401 }
       );
     }
 
-    const decoded: any = jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    );
-
     const bookings = await prisma.booking.findMany({
-      where: {
-        workerId: decoded.id,
-      },
-
+      where: { workerId: session.userId },
       include: {
         job: true,
         application: true,
+        owner: { select: { id: true, name: true } },
       },
-
-      orderBy: {
-        createdAt: "desc",
-      },
+      orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json({
-      success: true,
-      data: bookings,
-    });
+    // OTP worker ko nahi bheja jaata: wo owner se milta hai (verify-otp dekhein)
+    const safeBookings = bookings.map(({ otp: _otp, ...rest }) => rest);
 
+    return NextResponse.json({ success: true, data: safeBookings });
   } catch (error) {
     console.error("WORKER BOOKINGS ERROR:", error);
-
     return NextResponse.json(
-      {
-        success: false,
-        message: "Server error",
-      },
+      { success: false, message: "Server error" },
       { status: 500 }
     );
   }
