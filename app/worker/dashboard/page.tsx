@@ -98,9 +98,9 @@ export default async function WorkerDashboard() {
 
   const verificationLabel = workerProfile?.isVerified
     ? "✅ Verified Worker"
-    : workerProfile?.idVerificationStatus === "REJECTED"
+    : workerProfile?.verificationStatus === "REJECTED"
     ? "❌ Verification Rejected"
-    : workerProfile?.idVerificationStatus === "APPROVED"
+    : workerProfile?.verificationStatus === "APPROVED"
     ? "✅ Verification Approved"
     : "⏳ Verification Pending";
 

@@ -59,13 +59,19 @@ export default async function OwnerWorkerProfilePage({
 
   const profile = worker.workerProfile;
 
-  const avgRating =
-    worker.receivedReviews.length > 0
-      ? (
-          worker.receivedReviews.reduce((sum, review) => sum + review.rating, 0) /
-          worker.receivedReviews.length
-        ).toFixed(1)
-      : "0.0";
+  const reviewCount = worker.receivedReviews.length;
+  // Koi review nahi to "0.0" nahi, "New" (0.0 dekh kar lagta hai worker bura hai)
+  const ratingLabel =
+    reviewCount > 0
+      ? `Rating ${(
+          worker.receivedReviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount
+        ).toFixed(1)} (${reviewCount})`
+      : "Abhi koi rating nahi";
+
+  // Badge sirf tab, jab admin ne sach me Aadhaar verify kiya ho.
+  // Pehle har worker ko "Verified Worker" aur "Trust 85%" dikhta tha, chahe profile khaali ho.
+  const isVerified = profile?.isVerified === true && profile?.verificationStatus === "APPROVED";
+  const trustScore = profile?.trustScore ?? 0;
 
   const completedFields = [
     profile?.location,
@@ -77,11 +83,15 @@ export default async function OwnerWorkerProfilePage({
 
   const profileStrength = Math.round((completedFields / 5) * 100);
 
-  const phoneNumber = worker.phone || "";
-  const cleanPhone = phoneNumber.replace(/\D/g, "");
+  // Google se bane account ka phone "google_..." hota hai, wo asli number nahi
+  const phoneNumber = worker.phone?.startsWith("google_") ? "" : worker.phone || "";
+  const digits = phoneNumber.replace(/\D/g, "");
+  // 10 digit number ke aage 91 lagayein; +91 wale number par dobara nahi
+  // (pehle "+917602..." ban jaata tha "91917602...")
+  const intlPhone = digits.length === 10 ? `91${digits}` : digits;
 
-  const whatsappLink = cleanPhone ? `https://wa.me/91${cleanPhone}` : "#";
-  const callLink = cleanPhone ? `tel:${cleanPhone}` : "#";
+  const whatsappLink = intlPhone ? `https://wa.me/${intlPhone}` : "#";
+  const callLink = intlPhone ? `tel:+${intlPhone}` : "#";
 
   return (
     <div className="space-y-6 pb-10 text-white">
@@ -108,19 +118,27 @@ export default async function OwnerWorkerProfilePage({
                 {worker.name}
               </h1>
 
-              <span className="inline-flex items-center gap-1 rounded-full bg-green-400/10 px-3 py-1 text-xs font-bold text-green-300">
-                <BadgeCheck size={14} />
-                Verified Worker
-              </span>
+              {isVerified ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-green-400/10 px-3 py-1 text-xs font-bold text-green-300">
+                  <BadgeCheck size={14} />
+                  Verified Worker
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-slate-300">
+                  Abhi verified nahi
+                </span>
+              )}
             </div>
 
             <p className="mt-2 text-sm text-slate-300">
-              Trusted worker profile with skills, experience and verification details.
+              {isVerified
+                ? "Aadhaar verified worker. Skills, experience aur rating neeche dekhein."
+                : "Is worker ka Aadhaar abhi verify nahi hua hai."}
             </p>
 
             <div className="mt-4 flex flex-wrap gap-3">
-              <InfoBadge icon={<Star size={15} />} label={`Rating ${avgRating}`} />
-              <InfoBadge icon={<ShieldCheck size={15} />} label="Trust 85%" />
+              <InfoBadge icon={<Star size={15} />} label={ratingLabel} />
+              <InfoBadge icon={<ShieldCheck size={15} />} label={`Trust ${trustScore}%`} />
               <InfoBadge
                 icon={<Briefcase size={15} />}
                 label={profile?.availability || "Available"}

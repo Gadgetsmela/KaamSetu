@@ -146,7 +146,7 @@ export default function WorkerProfilePage() {
 
             trustScore: profile.trustScore || 0,
             profileStrength: profile.profileStrength || 0,
-            idVerificationStatus: profile.idVerificationStatus || "PENDING",
+            idVerificationStatus: profile.verificationStatus || "PENDING",
             isVerified: Boolean(profile.isVerified),
             verifiedBadge: Boolean(profile.verifiedBadge),
           }));

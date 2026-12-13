@@ -29,7 +29,17 @@ export default async function OwnerDashboard() {
     include: {
       applications: {
         include: {
-          worker: { select: { id: true, name: true, phone: true, profileImage: true } },
+          worker: {
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              profileImage: true,
+              workerProfile: {
+                select: { isVerified: true, verificationStatus: true, trustScore: true },
+              },
+            },
+          },
         },
       },
     },
@@ -299,9 +309,6 @@ export default async function OwnerDashboard() {
                             {app.worker?.name || "Worker"}
                           </p>
 
-                          <span className="rounded-full bg-green-400/10 px-2 py-0.5 text-[10px] font-bold text-green-300">
-                            ONLINE
-                          </span>
                         </div>
 
                         <p className="mt-1 text-xs text-slate-400">
@@ -309,12 +316,20 @@ export default async function OwnerDashboard() {
                         </p>
 
                         <div className="mt-3 flex flex-wrap gap-2">
-                          <span className="rounded-full bg-yellow-400/10 px-2 py-1 text-[11px] font-bold text-yellow-300">
-                            Aadhaar Verified
-                          </span>
+                          {/* Asli data: pehle har worker par "ONLINE", "Aadhaar Verified", "Trust 85%" likha hota tha */}
+                          {app.worker?.workerProfile?.isVerified &&
+                          app.worker.workerProfile.verificationStatus === "APPROVED" ? (
+                            <span className="rounded-full bg-yellow-400/10 px-2 py-1 text-[11px] font-bold text-yellow-300">
+                              Aadhaar Verified
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-white/10 px-2 py-1 text-[11px] font-bold text-slate-300">
+                              Verify nahi hua
+                            </span>
+                          )}
 
                           <span className="rounded-full bg-cyan-400/10 px-2 py-1 text-[11px] font-bold text-cyan-300">
-                            Trust 85%
+                            Trust {app.worker?.workerProfile?.trustScore ?? 0}%
                           </span>
                         </div>
                       </div>
