@@ -40,7 +40,7 @@ export async function POST(req: Request) {
 
     if (!user || !validPassword) {
       return NextResponse.json(
-        { success: false, message: "Phone/email ya password galat hai" },
+        { success: false, message: "Wrong phone/email or password" },
         { status: 401 }
       );
     }

@@ -53,7 +53,7 @@ export async function POST(req: Request) {
 
     if (!Number.isInteger(ratingNumber)) {
       return NextResponse.json(
-        { success: false, message: "Rating 1 se 5 ke beech poora number ho" },
+        { success: false, message: "Rating must be a whole number from 1 to 5" },
         { status: 400 }
       );
     }
@@ -73,7 +73,7 @@ export async function POST(req: Request) {
 
     if (!completedBooking) {
       return NextResponse.json(
-        { success: false, message: "Kaam complete hone ke baad hi review de sakte hain" },
+        { success: false, message: "You can review only after the work is completed" },
         { status: 403 }
       );
     }

@@ -13,7 +13,7 @@ export type SessionPayload = {
 function getSecret() {
   const value = process.env.JWT_SECRET;
   if (!value || value.length < 32) {
-    throw new Error("JWT_SECRET missing ya 32 characters se chhota hai");
+    throw new Error("JWT_SECRET is missing or shorter than 32 characters");
   }
   return new TextEncoder().encode(value);
 }

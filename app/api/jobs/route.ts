@@ -23,8 +23,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const session = await getSessionFromRequest(request);
-  if (!session) return fail("Session khatam ho gaya. Dobara login karein.", 401);
-  if (session.role !== "OWNER") return fail("Sirf owner job post kar sakte hain", 403);
+  if (!session) return fail("Your session has expired. Please log in again.", 401);
+  if (session.role !== "OWNER") return fail("Only owners can post jobs", 403);
 
   let body: unknown;
   try {
@@ -48,6 +48,6 @@ export async function POST(request: NextRequest) {
     return ok(job, 201);
   } catch (error) {
     console.error("CREATE_JOB_ERROR:", error);
-    return fail("Job save nahi hua. Thodi der baad try karein.", 500);
+    return fail("Could not save the job. Please try again shortly.", 500);
   }
 }

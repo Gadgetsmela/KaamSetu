@@ -40,8 +40,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   const content = typeof body.content === "string" ? body.content.trim() : "";
-  if (!content) return fail("Message khaali nahi ho sakta");
-  if (content.length > MAX_MESSAGE_LENGTH) return fail("Message bahut lamba hai");
+  if (!content) return fail("Message cannot be empty");
+  if (content.length > MAX_MESSAGE_LENGTH) return fail("Message is too long");
 
   const job = await prisma.job.findUnique({ where: { id: jobId } });
   if (!job) return fail("Job not found", 404);
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         select: { id: true },
       })
     : null;
-  if (!application) return fail("Aap is job ki chat me nahi hain", 403);
+  if (!application) return fail("You are not part of this job's chat", 403);
 
   const message = await prisma.message.create({
     data: { jobId, senderId: session.userId, receiverId, content },

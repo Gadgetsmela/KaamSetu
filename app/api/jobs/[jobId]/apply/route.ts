@@ -65,7 +65,7 @@ export async function POST(
     console.error("APPLY JOB ERROR:", error);
 
     return NextResponse.json(
-      { success: false, message: "Apply failed. Thodi der baad try karein." },
+      { success: false, message: "Apply failed. Please try again shortly." },
       { status: 500 }
     );
   }

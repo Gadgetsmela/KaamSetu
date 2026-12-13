@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
 
   if (!code) return fail("Google code missing");
   if (!state || !savedState || state !== savedState) {
-    return fail("Login request expire ho gayi. Dobara try karein.");
+    return fail("Login request expired. Please try again.");
   }
 
   try {
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
     const tokenData = await tokenRes.json();
     if (!tokenData.access_token) {
       console.error("GOOGLE TOKEN ERROR:", tokenData.error);
-      return fail("Google login fail ho gaya", 500);
+      return fail("Google login failed", 500);
     }
 
     const userRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
 
     // Sirf Google-verified email par hi account jodte hain
     if (!googleUser.email || googleUser.verified_email !== true) {
-      return fail("Google account ka email verified nahi hai", 400);
+      return fail("Your Google account email is not verified", 400);
     }
 
     let user = await prisma.user.findUnique({ where: { email: googleUser.email } });
@@ -75,6 +75,6 @@ export async function GET(req: NextRequest) {
     return response;
   } catch (error) {
     console.error("GOOGLE LOGIN ERROR:", error);
-    return fail("Google login fail ho gaya", 500);
+    return fail("Google login failed", 500);
   }
 }

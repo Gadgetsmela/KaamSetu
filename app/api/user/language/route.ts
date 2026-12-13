@@ -13,7 +13,7 @@ export async function PATCH(req: NextRequest) {
 
     if (!isSupportedLang(lang)) {
       return NextResponse.json(
-        { success: false, message: "Ye language supported nahi hai" },
+        { success: false, message: "This language is not supported" },
         { status: 400 }
       );
     }

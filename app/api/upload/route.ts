@@ -40,7 +40,7 @@ function uploadBuffer(buffer: Buffer): Promise<UploadResult> {
     } else {
       reject(
         new Error(
-          "Cloudinary config missing: CLOUDINARY_API_KEY/SECRET ya NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET set karein"
+          "Photo upload is not configured (set CLOUDINARY_API_KEY/SECRET or NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET)"
         )
       );
     }
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
   const session = await getSessionFromRequest(req);
   if (!session) {
     return NextResponse.json(
-      { success: false, message: "Photo upload ke liye login karein" },
+      { success: false, message: "Please log in to upload photos" },
       { status: 401 }
     );
   }
@@ -64,21 +64,21 @@ export async function POST(req: NextRequest) {
 
     if (!file || typeof file === "string") {
       return NextResponse.json(
-        { success: false, message: "Koi photo nahi mili" },
+        { success: false, message: "No photo received" },
         { status: 400 }
       );
     }
 
     if (!file.type.startsWith("image/")) {
       return NextResponse.json(
-        { success: false, message: "Sirf image file upload karein" },
+        { success: false, message: "Only image files can be uploaded" },
         { status: 400 }
       );
     }
 
     if (file.size > MAX_SIZE) {
       return NextResponse.json(
-        { success: false, message: "Photo 5MB se chhoti honi chahiye" },
+        { success: false, message: "Photo must be smaller than 5 MB" },
         { status: 400 }
       );
     }
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("Upload failed:", error);
     const message =
-      error instanceof Error ? error.message : "Photo upload fail ho gaya";
+      error instanceof Error ? error.message : "Photo upload failed";
     return NextResponse.json(
       { success: false, message: `Photo upload fail: ${message}` },
       { status: 500 }

@@ -36,12 +36,12 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   if (status !== undefined) {
     const allowed: readonly string[] = isOwner ? OWNER_STATUSES : WORKER_STATUSES;
-    if (!allowed.includes(status)) return fail("Ye status aap set nahi kar sakte", 403);
+    if (!allowed.includes(status)) return fail("You cannot set this status", 403);
     if (booking.status === "COMPLETED" || booking.status === "CANCELLED") {
-      return fail("Ye booking pehle hi band ho chuki hai");
+      return fail("This booking is already closed");
     }
     if (status === "COMPLETED" && booking.status !== "IN_PROGRESS") {
-      return fail("Kaam shuru (OTP verify) hone ke baad hi complete kar sakte hain");
+      return fail("Work can be completed only after it has started (OTP verified)");
     }
   }
 
