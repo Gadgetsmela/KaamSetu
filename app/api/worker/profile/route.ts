@@ -28,9 +28,20 @@ export async function GET() {
       where: { userId: user.userId },
     });
 
+    if (profile) {
+      return NextResponse.json({ success: true, data: profile });
+    }
+
+    // Naya worker: profile abhi nahi bani. Signup wala naam aur mobile
+    // pehle se bhar do, taaki dobara type na karna pade.
+    const account = await prisma.user.findUnique({
+      where: { id: user.userId },
+      select: { name: true, phone: true },
+    });
+
     return NextResponse.json({
       success: true,
-      data: profile,
+      data: account ? { name: account.name, phone: account.phone } : null,
     });
   } catch (error) {
     console.error("WORKER PROFILE GET ERROR:", error);
