@@ -12,6 +12,26 @@ const en = {
   logout: "Logout",
   menu: "Menu",
   language: "Language",
+  login: "Login",
+  signup: "Sign up",
+};
+
+// Login / Sign up buttons (navbar me, jab user logged-in nahi hai)
+const authWords: Record<Lang, Messages> = {
+  en: {},
+  hi: { login: "लॉग इन", signup: "नया खाता" },
+  bn: { login: "লগ ইন", signup: "নতুন অ্যাকাউন্ট" },
+  mr: { login: "लॉग इन", signup: "नवीन खाते" },
+  ta: { login: "உள்நுழை", signup: "புதிய கணக்கு" },
+  te: { login: "లాగిన్", signup: "కొత్త ఖాతా" },
+  kn: { login: "ಲಾಗಿನ್", signup: "ಹೊಸ ಖಾತೆ" },
+  ml: { login: "ലോഗിൻ", signup: "പുതിയ അക്കൗണ്ട്" },
+  gu: { login: "લૉગ ઇન", signup: "નવું ખાતું" },
+  pa: { login: "ਲੌਗ ਇਨ", signup: "ਨਵਾਂ ਖਾਤਾ" },
+  or: { login: "ଲଗ୍ ଇନ୍", signup: "ନୂଆ ଆକାଉଣ୍ଟ" },
+  as: { login: "লগ ইন", signup: "নতুন একাউণ্ট" },
+  ur: { login: "لاگ ان", signup: "نیا اکاؤنٹ" },
+  ne: { login: "लग इन", signup: "नयाँ खाता" },
 };
 
 export type MessageKey = keyof typeof en;
@@ -35,5 +55,5 @@ const messages: Record<Lang, Messages> = {
 };
 
 export function getMessages(lang: Lang): Record<MessageKey, string> {
-  return { ...messages[DEFAULT_LANG], ...messages[lang] } as Record<MessageKey, string>;
+  return { ...messages[DEFAULT_LANG], ...messages[lang], ...authWords[lang] } as Record<MessageKey, string>;
 }

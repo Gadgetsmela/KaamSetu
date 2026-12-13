@@ -5,6 +5,7 @@ import { getMessages } from "@/lib/i18n/messages";
 import { langDir } from "@/lib/i18n/languages";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import LanguageSelector from "@/components/LanguageSelector";
+import { getUser } from "@/lib/getUser";
 
 export const metadata = {
   title: "KaamSetu",
@@ -19,6 +20,9 @@ export default async function RootLayout({
   // Language: cookie se (pehli visit par middleware location se set karta hai)
   const lang = await getLang();
   const t = getMessages(lang);
+  // Navbar me login ke hisaab se buttons (pehle logged-out user ko bhi
+  // Profile/Logout dikhta tha aur Signup ka koi rasta nahi tha)
+  const user = await getUser();
 
   return (
     <html lang={lang} dir={langDir(lang)}>
@@ -62,47 +66,74 @@ export default async function RootLayout({
                 {/* Language */}
                 <LanguageSelector />
 
-                {/* Notification */}
-                <Link
-                  href="/notifications"
-                  aria-label={t.notifications}
-                  className="relative rounded-full border border-white/10 bg-white/10 px-4 py-2 text-yellow-300 transition hover:border-yellow-400/40 hover:bg-yellow-400/10"
-                >
-                  🔔
+                {user ? (
+                  <>
+                    {/* Notification */}
+                    <Link
+                      href="/notifications"
+                      aria-label={t.notifications}
+                      className="relative rounded-full border border-white/10 bg-white/10 px-4 py-2 text-yellow-300 transition hover:border-yellow-400/40 hover:bg-yellow-400/10"
+                    >
+                      🔔
+                    </Link>
 
-                  <span className="absolute right-2 top-1 h-2 w-2 rounded-full bg-red-500" />
-                </Link>
+                    {/* Profile */}
+                    <Link
+                      href="/profile"
+                      className="flex items-center gap-2 rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 font-semibold text-yellow-300 transition hover:bg-yellow-400/20"
+                    >
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-yellow-400 text-sm font-bold text-black">
+                        {(user.name || "K").charAt(0).toUpperCase()}
+                      </span>
 
-                {/* Profile */}
-                <Link
-                  href="/profile"
-                  className="flex items-center gap-2 rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 font-semibold text-yellow-300 transition hover:bg-yellow-400/20"
-                >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-yellow-400 text-sm font-bold text-black">
-                    K
-                  </span>
+                      {t.profile}
+                    </Link>
 
-                  {t.profile}
-                </Link>
-
-                {/* Logout */}
-                <Link
-                  href="/api/auth/logout"
-                  className="rounded-full bg-yellow-400 px-5 py-2 font-bold text-black shadow-lg shadow-yellow-400/20 transition hover:scale-105"
-                >
-                  {t.logout}
-                </Link>
+                    {/* Logout */}
+                    <Link
+                      href="/api/auth/logout"
+                      className="rounded-full bg-yellow-400 px-5 py-2 font-bold text-black shadow-lg shadow-yellow-400/20 transition hover:scale-105"
+                    >
+                      {t.logout}
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    {/* Logged-out: login aur naya account */}
+                    <Link
+                      href="/login"
+                      className="rounded-full border border-yellow-400/40 px-5 py-2 font-semibold text-yellow-300 transition hover:bg-yellow-400/10"
+                    >
+                      {t.login}
+                    </Link>
+                    <Link
+                      href="/signup"
+                      className="rounded-full bg-yellow-400 px-5 py-2 font-bold text-black shadow-lg shadow-yellow-400/20 transition hover:scale-105"
+                    >
+                      {t.signup}
+                    </Link>
+                  </>
+                )}
               </nav>
 
               {/* Mobile: language + menu */}
               <div className="flex items-center gap-2 md:hidden">
                 <LanguageSelector />
-                <Link
-                  href="/role-select"
-                  className="rounded-full bg-yellow-400 px-4 py-2 text-sm font-bold text-black"
-                >
-                  {t.menu}
-                </Link>
+                {user ? (
+                  <Link
+                    href={user.role === "OWNER" ? "/owner/dashboard" : user.role === "ADMIN" ? "/admin/dashboard" : "/worker/dashboard"}
+                    className="rounded-full bg-yellow-400 px-4 py-2 text-sm font-bold text-black"
+                  >
+                    {t.menu}
+                  </Link>
+                ) : (
+                  <Link
+                    href="/login"
+                    className="rounded-full bg-yellow-400 px-4 py-2 text-sm font-bold text-black"
+                  >
+                    {t.login}
+                  </Link>
+                )}
               </div>
             </div>
           </header>
