@@ -128,6 +128,8 @@ export const en = {
   "wb.verifying": "Checking...",
   "wb.startWork": "Start work",
   "wb.started": "Work has started ✅",
+  "wp.aadhaarPrivacy": "We save only the last 4 digits of your Aadhaar. Photos are private, seen only by the KaamSetu verification team, and deleted once verification is done.",
+  "wp.aadhaarUploaded": "Uploaded privately",
 } satisfies Record<string, string>;
 
 export const hi: Partial<Record<keyof typeof en, string>> = {
@@ -258,4 +260,6 @@ export const hi: Partial<Record<keyof typeof en, string>> = {
   "wb.verifying": "जाँच हो रही है...",
   "wb.startWork": "काम शुरू करें",
   "wb.started": "काम शुरू हो गया ✅",
+  "wp.aadhaarPrivacy": "हम आपके आधार के सिर्फ़ आखिरी 4 अंक सेव करते हैं। फ़ोटो निजी रहती हैं, सिर्फ़ कामसेतु की वेरिफिकेशन टीम देखती है, और जाँच होते ही डिलीट हो जाती हैं।",
+  "wp.aadhaarUploaded": "निजी तरीके से अपलोड हो गई",
 };

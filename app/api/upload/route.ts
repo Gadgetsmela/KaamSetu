@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import cloudinary from "@/lib/cloudinary";
 import { getSessionFromRequest } from "@/lib/auth/session";
+import { uploadPrivateImage } from "@/lib/aadhaar";
 
 export const runtime = "nodejs";
 
@@ -84,6 +85,19 @@ export async function POST(req: NextRequest) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
+
+    // Aadhaar photo: private storage, koi public link nahi. Sirf worker apna Aadhaar daal sakta hai.
+    if (formData.get("kind") === "aadhaar") {
+      if (session.role !== "WORKER") {
+        return NextResponse.json(
+          { success: false, message: "Only workers can upload Aadhaar" },
+          { status: 403 }
+        );
+      }
+      const ref = await uploadPrivateImage(buffer);
+      return NextResponse.json({ success: true, ref });
+    }
+
     const uploaded = await uploadBuffer(buffer);
 
     return NextResponse.json({

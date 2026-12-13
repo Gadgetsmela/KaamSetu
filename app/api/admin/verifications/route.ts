@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getUser } from "@/lib/getUser";
+import { signedViewUrl } from "@/lib/aadhaar";
 
 export async function GET() {
   try {
@@ -44,8 +45,11 @@ export async function GET() {
       },
     });
 
+    // Aadhaar photos private hain: admin ko sirf 10 minute ka signed link milta hai
     const formattedProfiles = pendingProfiles.map((profile) => ({
       ...profile,
+      aadhaarFrontUrl: signedViewUrl(profile.aadhaarFrontUrl),
+      aadhaarBackUrl: signedViewUrl(profile.aadhaarBackUrl),
       profileId: profile.id,
     }));
 

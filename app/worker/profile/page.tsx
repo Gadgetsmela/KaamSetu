@@ -232,6 +232,22 @@ export default function WorkerProfilePage() {
       setUploading(true);
       setMessage(t("wp.msg.uploading"));
 
+      // Aadhaar photo: server se private storage me (koi public link nahi banta)
+      if (type !== "profile") {
+        const body = new FormData();
+        body.append("file", file);
+        body.append("kind", "aadhaar");
+        const res = await fetch("/api/upload", { method: "POST", body });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success || !data.ref) {
+          setMessage(data.message || t("wp.msg.uploadFailed"));
+          return;
+        }
+        updateForm(type === "aadhaarFront" ? "aadhaarFrontUrl" : "aadhaarBackUrl", data.ref);
+        setMessage(t("wp.msg.uploaded"));
+        return;
+      }
+
       const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
       const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 
@@ -528,19 +544,22 @@ export default function WorkerProfilePage() {
       <input
         className="w-full rounded-xl bg-white/10 p-4"
         placeholder={t("wp.aadhaar")}
+        inputMode="numeric"
+        maxLength={14}
+        autoComplete="off"
         value={form.aadhaarNumber}
         onChange={(e) => updateForm("aadhaarNumber", e.target.value)}
       />
 
+      <p className="text-sm text-white/70">🔒 {t("wp.aadhaarPrivacy")}</p>
+
       <label className="block font-bold text-yellow-300">{t("wp.aadhaarFront")}</label>
 
+      {/* Private photo dikhayi nahi jaati; sirf ye ki upload ho gayi */}
       {form.aadhaarFrontUrl && (
-        <img
-          src={form.aadhaarFrontUrl}
-          alt="Aadhaar Front"
-          loading="lazy"
-          className="h-44 w-full rounded-2xl object-cover"
-        />
+        <p className="rounded-xl border border-green-400/40 bg-green-500/10 p-3 text-sm font-bold text-green-300">
+          ✅ {t("wp.aadhaarUploaded")}
+        </p>
       )}
 
       <input
@@ -553,13 +572,11 @@ export default function WorkerProfilePage() {
 
       <label className="block font-bold text-yellow-300">{t("wp.aadhaarBack")}</label>
 
+      {/* Private photo dikhayi nahi jaati; sirf ye ki upload ho gayi */}
       {form.aadhaarBackUrl && (
-        <img
-          src={form.aadhaarBackUrl}
-          alt="Aadhaar Back"
-          loading="lazy"
-          className="h-44 w-full rounded-2xl object-cover"
-        />
+        <p className="rounded-xl border border-green-400/40 bg-green-500/10 p-3 text-sm font-bold text-green-300">
+          ✅ {t("wp.aadhaarUploaded")}
+        </p>
       )}
 
       <input
