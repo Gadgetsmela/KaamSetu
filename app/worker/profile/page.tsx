@@ -2,7 +2,8 @@
 
 import SmartTrustCard from "@/components/worker/SmartTrustCard";
 import VerifiedBadge from "@/components/VerifiedBadge";
-import { t } from "@/lib/i18n";
+import { t } from "@/lib/i18n/profile";
+import { useLanguage } from "@/components/LanguageProvider";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -63,7 +64,8 @@ const budgetOptions = [
 export default function WorkerProfilePage() {
   const router = useRouter();
 
-  const [lang, setLang] = useState("en");
+  // Navbar wali language hi yahan bhi (pehle ye alag se localStorage padhta tha)
+  const { lang } = useLanguage();
   const [customSkill, setCustomSkill] = useState("");
   const [message, setMessage] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -113,9 +115,6 @@ export default function WorkerProfilePage() {
   const completion = form.profileStrength || calculateProfileCompletion();
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("kaamsetu_lang") || "en";
-    setLang(savedLang);
-
     const fetchProfile = async () => {
       try {
         const res = await fetch("/api/worker/profile", {
@@ -160,7 +159,11 @@ export default function WorkerProfilePage() {
     fetchProfile();
   }, []);
 
-  const tr = t[lang as keyof typeof t] || t.en;
+  // Jis bhasha ke shabd abhi nahi likhe, wahan English
+  const tr: Record<string, string> = {
+    ...t.en,
+    ...(t[lang as keyof typeof t] || {}),
+  };
 
   const updateForm = (
     key: keyof typeof form,

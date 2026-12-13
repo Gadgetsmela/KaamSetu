@@ -1,34 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUser } from "@/lib/getUser";
+import { LANG_COOKIE, LANG_COOKIE_MAX_AGE, isSupportedLang } from "@/lib/i18n/languages";
 
-// components/LanguageSelector.tsx ki list se match karta hai
-const ALLOWED_LANGUAGES = [
-  "en", "hi", "bn", "mr", "ta", "te", "kn", "ml", "gu", "pa", "or", "as", "ur", "ne",
-];
-
+// Language badalna: bina login ke bhi chalta hai (cookie me yaad rehta hai).
+// Login ho to user ki profile me bhi save hota hai, taaki naye phone par
+// login karte hi wahi language mile.
 export async function PATCH(req: NextRequest) {
   try {
-    const session = await getUser();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const body = await req.json().catch(() => ({}));
+    const lang = body.languagePreference;
+
+    if (!isSupportedLang(lang)) {
+      return NextResponse.json(
+        { success: false, message: "Ye language supported nahi hai" },
+        { status: 400 }
+      );
     }
 
-    const body = await req.json();
-    const lang = ALLOWED_LANGUAGES.includes(body.languagePreference)
-      ? body.languagePreference
-      : "en";
+    const session = await getUser();
+    if (session) {
+      await prisma.user.update({
+        where: { id: session.userId },
+        data: { languagePreference: lang },
+      });
+    }
 
-    const user = await prisma.user.update({
-      where: { id: session.userId },
-      data: { languagePreference: lang },
+    const res = NextResponse.json({ success: true, message: "Language updated", data: lang });
+    res.cookies.set(LANG_COOKIE, lang, {
+      path: "/",
+      maxAge: LANG_COOKIE_MAX_AGE,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
     });
-
-    return NextResponse.json({
-      success: true,
-      message: "Language updated",
-      data: user.languagePreference,
-    });
+    return res;
   } catch (error) {
     console.error("LANGUAGE UPDATE ERROR:", error);
     return NextResponse.json(
