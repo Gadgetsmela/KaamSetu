@@ -5,3 +5,7 @@ export const en = {
 
 export const hi: Partial<Record<keyof typeof en, string>> = {
 };
+
+// Bangla (bn). Native speaker se ek baar zaroor check karwayein.
+export const bn: Partial<Record<keyof typeof en, string>> = {
+};
