@@ -225,21 +225,23 @@ export default function CreateJobPage() {
 
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={() => update("language", "hi")}
                   className={`rounded-full px-4 py-2 text-sm ${
                     form.language === "hi"
                       ? "bg-brand-500 text-white"
-                      : "bg-zinc-100"
+                      : "bg-zinc-100 text-zinc-900"
                   }`}
                 >
                   हिन्दी
                 </button>
                 <button
+                  type="button"
                   onClick={() => update("language", "en")}
                   className={`rounded-full px-4 py-2 text-sm ${
                     form.language === "en"
                       ? "bg-brand-500 text-white"
-                      : "bg-zinc-100"
+                      : "bg-zinc-100 text-zinc-900"
                   }`}
                 >
                   English
