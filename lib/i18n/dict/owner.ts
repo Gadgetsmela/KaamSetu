@@ -1,6 +1,7 @@
 // English (base) aur Hindi shabd. Key ka naam "page.cheez" jaisa rakhein.
 // {name} jaisi jagah par value apne-aap bhari jaati hai.
 export const en = {
+  "ob.newOtp": "New OTP",
   "pj.cat.labour": "Labour",
   "pj.cat.ac": "AC Repair",
   "pj.missing.title": "Job title (step 1)",
@@ -125,6 +126,7 @@ export const en = {
 } satisfies Record<string, string>;
 
 export const hi: Partial<Record<keyof typeof en, string>> = {
+  "ob.newOtp": "नया OTP",
   "pj.cat.labour": "मज़दूर",
   "pj.cat.ac": "AC रिपेयर",
   "pj.missing.title": "काम का नाम (स्टेप 1)",
@@ -250,6 +252,7 @@ export const hi: Partial<Record<keyof typeof en, string>> = {
 
 // Bangla (bn). Native speaker se ek baar zaroor check karwayein.
 export const bn: Partial<Record<keyof typeof en, string>> = {
+  "ob.newOtp": "নতুন OTP",
   "pj.cat.labour": "শ্রমিক",
   "pj.cat.ac": "এসি মেরামত",
   "pj.missing.title": "কাজের নাম (ধাপ ১)",
@@ -375,6 +378,7 @@ export const bn: Partial<Record<keyof typeof en, string>> = {
 
 // Urdu (ur). Native speaker se ek baar zaroor check karwayein.
 export const ur: Partial<Record<keyof typeof en, string>> = {
+  "ob.newOtp": "نیا OTP",
   "pj.cat.labour": "مزدور",
   "pj.cat.ac": "اے سی مرمت",
   "pj.missing.title": "کام کا نام (قدم 1)",

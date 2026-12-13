@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { SESSION_COOKIE, sessionCookieOptions, signToken } from "@/lib/auth/jwt";
+import { BLOCKED_MESSAGE } from "@/lib/auth/activeUser";
 
 function fail(message: string, status = 400) {
   // Google ka raw response user ko nahi dikhate (usme tokens ho sakte hain)
@@ -60,6 +61,10 @@ export async function GET(req: NextRequest) {
           role: "WORKER",
         },
       });
+    }
+
+    if (!user.isActive) {
+      return fail(BLOCKED_MESSAGE, 403);
     }
 
     const token = await signToken({

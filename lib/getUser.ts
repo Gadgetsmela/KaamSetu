@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, verifyToken } from "./auth/jwt";
+import { confirmActiveSession } from "./auth/activeUser";
 
 export type LoggedInUser = {
   userId: string;
@@ -14,8 +15,8 @@ export async function getUser(): Promise<LoggedInUser | null> {
     const token = (await cookies()).get(SESSION_COOKIE)?.value;
     if (!token) return null;
 
-    const decoded = await verifyToken(token);
-    if (!decoded.userId || !decoded.role) return null;
+    const decoded = await confirmActiveSession(await verifyToken(token));
+    if (!decoded) return null;
 
     return { userId: decoded.userId, role: decoded.role, name: decoded.name };
   } catch {

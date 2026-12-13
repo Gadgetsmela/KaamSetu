@@ -67,6 +67,14 @@ async function saveWorkerProfile(req: NextRequest) {
       );
     }
 
+    // Sirf Worker account hi worker profile bana sakta hai
+    if (user.role !== "WORKER") {
+      return NextResponse.json(
+        { success: false, message: "Only worker accounts can have a worker profile" },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
 
     const existingProfile = await prisma.workerProfile.findUnique({

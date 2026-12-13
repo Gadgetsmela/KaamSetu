@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { SESSION_COOKIE, sessionCookieOptions, signToken } from "@/lib/auth/jwt";
+import { BLOCKED_MESSAGE } from "@/lib/auth/activeUser";
 import {
   DEFAULT_LANG,
   LANG_COOKIE,
@@ -43,6 +44,11 @@ export async function POST(req: Request) {
         { success: false, message: "Wrong phone/email or password" },
         { status: 401 }
       );
+    }
+
+    // Block kiya hua account login nahi kar sakta
+    if (!user.isActive) {
+      return NextResponse.json({ success: false, message: BLOCKED_MESSAGE }, { status: 403 });
     }
 
     const token = await signToken({

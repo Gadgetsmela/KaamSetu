@@ -47,14 +47,14 @@ export default function OwnerBookingsPage() {
     fetchBookings();
   }, []);
 
-  async function markCompleted(bookingId: string) {
+  async function updateBooking(bookingId: string, body: Record<string, unknown>) {
     setBusy(bookingId);
     setMessage("");
     try {
       const res = await fetch(`/api/bookings/${bookingId}/progress`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "COMPLETED" }),
+        body: JSON.stringify(body),
       });
       const data = await res.json();
       if (!data.success) setMessage(data.message || t("common.somethingWrong"));
@@ -100,13 +100,21 @@ export default function OwnerBookingsPage() {
                 <div className="mt-3 rounded-xl border border-yellow-400/40 bg-yellow-400/10 p-3">
                   <p className="text-sm text-yellow-200">{t("ob.otpHint")}</p>
                   <p className="mt-1 text-3xl font-black tracking-[0.3em] text-yellow-300">{booking.otp}</p>
+                  <button
+                    type="button"
+                    onClick={() => updateBooking(booking.id, { newOtp: true })}
+                    disabled={busy === booking.id}
+                    className="mt-2 rounded-lg border border-yellow-400/60 px-3 py-1 text-sm font-bold text-yellow-200 disabled:opacity-60"
+                  >
+                    {t("ob.newOtp")}
+                  </button>
                 </div>
               )}
 
               {booking.status === "IN_PROGRESS" && (
                 <button
                   type="button"
-                  onClick={() => markCompleted(booking.id)}
+                  onClick={() => updateBooking(booking.id, { status: "COMPLETED" })}
                   disabled={busy === booking.id}
                   className="mt-3 rounded-xl bg-yellow-400 px-4 py-2 font-bold text-black disabled:opacity-60"
                 >
