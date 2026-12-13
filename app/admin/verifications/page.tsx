@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
 
 type VerificationProfile = {
@@ -212,11 +211,13 @@ export default function AdminVerificationsPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          <Image
+                          {/* Simple img: signed private link seedha Cloudinary se.
+                              next/image ka optimizer ise server par cache kar leta. */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
                             src={profile.aadhaarFrontUrl}
                             alt="Aadhaar Front"
-                            width={600}
-                            height={350}
+                            referrerPolicy="no-referrer"
                             className="h-56 w-full rounded-xl object-cover"
                           />
                         </a>
@@ -238,11 +239,13 @@ export default function AdminVerificationsPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          <Image
+                          {/* Simple img: signed private link seedha Cloudinary se.
+                              next/image ka optimizer ise server par cache kar leta. */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
                             src={profile.aadhaarBackUrl}
                             alt="Aadhaar Back"
-                            width={600}
-                            height={350}
+                            referrerPolicy="no-referrer"
                             className="h-56 w-full rounded-xl object-cover"
                           />
                         </a>
