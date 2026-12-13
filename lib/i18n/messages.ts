@@ -1,9 +1,13 @@
 import { DEFAULT_LANG, type Lang } from "./languages";
+import * as common from "./dict/common";
+import * as worker from "./dict/worker";
+import * as owner from "./dict/owner";
+import * as admin from "./dict/admin";
 
 // Poore app me dikhne wale aam shabd (navbar wagaira).
 // English me har key honi chahiye; baaki bhashaon me jo key chhoot jaye,
 // wahan English dikhegi. Native speaker se ek baar check zaroor karwayein.
-const en = {
+const nav = {
   jobs: "Jobs",
   worker: "Worker",
   owner: "Owner",
@@ -34,11 +38,21 @@ const authWords: Record<Lang, Messages> = {
   ne: { login: "लग इन", signup: "नयाँ खाता" },
 };
 
+// Poore app ke English shabd: navbar + har hisse ki dictionary (lib/i18n/dict/*).
+// App ka base text English hai; Hindi ke liye har dict file me `hi` hai.
+const en = { ...nav, ...common.en, ...worker.en, ...owner.en, ...admin.en };
+
 export type MessageKey = keyof typeof en;
 type Messages = Partial<Record<MessageKey, string>>;
 
+// Pages ke Hindi shabd. Baaki bhashaon me abhi sirf navbar translate hai,
+// baaki text English me dikhega.
+const pageWords: Partial<Record<Lang, Messages>> = {
+  hi: { ...common.hi, ...worker.hi, ...owner.hi, ...admin.hi },
+};
+
 const messages: Record<Lang, Messages> = {
-  en,
+  en: nav,
   hi: { jobs: "काम", worker: "वर्कर", owner: "मालिक", notifications: "सूचनाएँ", profile: "प्रोफ़ाइल", logout: "लॉग आउट", menu: "मेनू", language: "भाषा" },
   bn: { jobs: "কাজ", worker: "কর্মী", owner: "মালিক", notifications: "বিজ্ঞপ্তি", profile: "প্রোফাইল", logout: "লগ আউট", menu: "মেনু", language: "ভাষা" },
   mr: { jobs: "कामे", worker: "कामगार", owner: "मालक", notifications: "सूचना", profile: "प्रोफाइल", logout: "लॉग आउट", menu: "मेनू", language: "भाषा" },
@@ -55,5 +69,28 @@ const messages: Record<Lang, Messages> = {
 };
 
 export function getMessages(lang: Lang): Record<MessageKey, string> {
-  return { ...messages[DEFAULT_LANG], ...messages[lang], ...authWords[lang] } as Record<MessageKey, string>;
+  return {
+    ...en,
+    ...messages[DEFAULT_LANG],
+    ...messages[lang],
+    ...authWords[lang],
+    ...pageWords[lang],
+  } as Record<MessageKey, string>;
+}
+
+export type TranslateVars = Record<string, string | number>;
+
+// "Hello {name}" + { name: "Ravi" } -> "Hello Ravi"
+export function translate(
+  messages: Record<MessageKey, string>,
+  key: MessageKey,
+  vars?: TranslateVars
+): string {
+  let text = messages[key] ?? en[key] ?? key;
+  if (vars) {
+    for (const [name, value] of Object.entries(vars)) {
+      text = text.split(`{${name}}`).join(String(value));
+    }
+  }
+  return text;
 }

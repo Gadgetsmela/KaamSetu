@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function WorkerJobDetailPage() {
   const params = useParams();
+  const { t } = useLanguage();
 
   // ✅ folder [jobid] या [jobId] दोनों case handle करेगा
   const jobId = (params?.jobid || params?.jobId) as string;
@@ -42,7 +44,7 @@ export default function WorkerJobDetailPage() {
     async function fetchJob() {
       try {
         if (!jobId) {
-          setMessage("Job ID missing");
+          setMessage(t("jobDetail.notFound"));
           setPageLoading(false);
           return;
         }
@@ -58,11 +60,11 @@ export default function WorkerJobDetailPage() {
         if (data.success) {
           setJob(data.data);
         } else {
-          setMessage(data.message || "Job not found");
+          setMessage(data.message || t("jobDetail.notFound"));
         }
       } catch (error) {
         console.error("JOB LOAD ERROR:", error);
-        setMessage("Failed to load job");
+        setMessage(t("jobDetail.loadFailed"));
       } finally {
         setPageLoading(false);
       }
@@ -84,21 +86,21 @@ export default function WorkerJobDetailPage() {
       const data = await res.json();
 
       if (data.success) {
-        setMessage("Applied successfully ✅");
+        setMessage(t("jobDetail.applied"));
         setApplied(true);
       } else {
-        setMessage(data.message || "Apply failed");
+        setMessage(data.message || t("jobDetail.applyFailed"));
       }
     } catch (error) {
       console.error("APPLY ERROR:", error);
-      setMessage("Apply failed");
+      setMessage(t("jobDetail.applyFailed"));
     } finally {
       setApplying(false);
     }
   }
 
   if (pageLoading) {
-    return <div className="p-6 text-white font-bold">Loading...</div>;
+    return <div className="p-6 text-white font-bold">{t("common.loading")}</div>;
   }
 
   if (!job) {
@@ -125,18 +127,18 @@ export default function WorkerJobDetailPage() {
         </p>
 
         <div>
-          <h2 className="text-2xl font-bold text-white">Description</h2>
+          <h2 className="text-2xl font-bold text-white">{t("jobDetail.description")}</h2>
           <p className="mt-2 text-white/90">{job.description}</p>
         </div>
 
         <p className="font-bold text-white">
-          Urgency: {job.urgency}
+          {t("jobDetail.urgency")}: {job.urgency}
         </p>
 
         {/* Sirf Worker ko Apply button; baaki ko saaf batayein kya karna hai */}
         {viewerRole === "WORKER" && applied && (
           <div className="rounded-xl border border-green-400/40 bg-green-500/10 p-4 font-bold text-green-300">
-            ✅ Aap is job par apply kar chuke hain. Owner ke jawab ka intezaar karein.
+            {t("jobDetail.alreadyApplied")}
           </div>
         )}
 
@@ -147,7 +149,7 @@ export default function WorkerJobDetailPage() {
             disabled={applying}
             className="btn-primary disabled:opacity-60"
           >
-            {applying ? "Applying..." : "Apply Now"}
+            {applying ? t("jobDetail.applying") : t("jobDetail.applyNow")}
           </button>
         )}
 
@@ -156,23 +158,23 @@ export default function WorkerJobDetailPage() {
             href={`/login?next=${encodeURIComponent(`/worker/jobs/${jobId}`)}`}
             className="btn-primary block text-center"
           >
-            Apply karne ke liye login karein
+            {t("jobDetail.loginToApply")}
           </Link>
         )}
 
         {(viewerRole === "OWNER" || viewerRole === "ADMIN") && (
           <div className="rounded-xl border border-white/20 bg-white/5 p-4 text-white">
             <p className="font-bold">
-              Aap {viewerRole === "OWNER" ? "Owner" : "Admin"} account se login hain.
+              {viewerRole === "OWNER" ? t("jobDetail.loggedInOwner") : t("jobDetail.loggedInAdmin")}
             </p>
             <p className="mt-1 text-sm text-white/80">
-              Job par apply sirf Worker account se ho sakta hai.
+              {t("jobDetail.onlyWorkers")}
             </p>
             <a
               href="/api/auth/logout"
               className="mt-3 inline-block rounded-full bg-yellow-400 px-4 py-2 text-sm font-bold text-black"
             >
-              Logout karke Worker se login karein
+              {t("jobDetail.switchToWorker")}
             </a>
           </div>
         )}

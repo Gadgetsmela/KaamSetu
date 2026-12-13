@@ -9,16 +9,18 @@ import {
   Bell,
 } from "lucide-react";
 import SmartTrustCard from "@/components/worker/SmartTrustCard";
+import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function WorkerDashboard() {
   const user = await getUser();
+  const t = await getT();
 
   if (!user) {
     return (
       <div className="rounded-2xl border border-yellow-500/30 bg-black/40 p-6 text-white">
-        Please login again.
+        {t("common.loginAgain")}
       </div>
     );
   }
@@ -71,38 +73,38 @@ export default async function WorkerDashboard() {
           reviews.reduce((sum, review) => sum + review.rating, 0) /
           reviews.length
         ).toFixed(1)
-      : "0.0";
+      : "–";
 
   const stats = [
     {
-      title: "Applied Jobs",
+      title: t("wd.applied"),
       value: appliedJobs,
       icon: ClipboardList,
     },
     {
-      title: "Accepted Jobs",
+      title: t("wd.accepted"),
       value: acceptedJobs,
       icon: CheckCircle,
     },
     {
-      title: "Completed Work",
+      title: t("wd.completed"),
       value: completedWork,
       icon: Trophy,
     },
     {
-      title: "Rating",
+      title: t("wd.rating"),
       value: avgRating,
       icon: Star,
     },
   ];
 
   const verificationLabel = workerProfile?.isVerified
-    ? "✅ Verified Worker"
+    ? t("wd.verified")
     : workerProfile?.verificationStatus === "REJECTED"
-    ? "❌ Verification Rejected"
+    ? t("wd.rejected")
     : workerProfile?.verificationStatus === "APPROVED"
-    ? "✅ Verification Approved"
-    : "⏳ Verification Pending";
+    ? t("wd.approved")
+    : t("wd.pending");
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 pb-12 pt-4">
@@ -110,11 +112,11 @@ export default async function WorkerDashboard() {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-3xl font-black text-white">
-            Worker Dashboard
+            {t("wd.title")}
           </h1>
 
           <p className="mt-2 text-sm text-zinc-400">
-            Discover trusted work opportunities near you.
+            {t("wd.sub")}
           </p>
         </div>
 
@@ -128,10 +130,10 @@ export default async function WorkerDashboard() {
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-black text-white">
-              Your Trust Profile
+              {t("wd.trustTitle")}
             </h2>
             <p className="mt-1 text-sm text-zinc-400">
-              Higher trust score helps owners hire you faster.
+              {t("wd.trustSub")}
             </p>
           </div>
 
@@ -139,7 +141,7 @@ export default async function WorkerDashboard() {
             href="/worker/profile"
             className="rounded-full bg-yellow-400 px-4 py-2 text-xs font-black text-black"
           >
-            Edit Profile
+            {t("wd.editProfile")}
           </Link>
         </div>
 
@@ -188,14 +190,14 @@ export default async function WorkerDashboard() {
           className="flex items-center justify-center gap-3 rounded-3xl border border-yellow-500/20 bg-black/40 p-5 font-bold text-white transition hover:border-yellow-400/30 hover:bg-yellow-400/5"
         >
           <Bell size={20} />
-          Notifications
+          {t("notifications")}
         </Link>
 
         <Link
           href="/jobs"
           className="rounded-3xl bg-gradient-to-r from-yellow-300 to-yellow-400 p-5 text-center text-lg font-black text-black shadow-[0_0_35px_rgba(250,204,21,0.35)] transition hover:shadow-[0_0_35px_rgba(250,204,21,0.8)]"
         >
-          Browse Jobs
+          {t("home.browseJobs")}
         </Link>
       </div>
 
@@ -205,19 +207,19 @@ export default async function WorkerDashboard() {
           href="/worker/profile"
           className="flex items-center justify-center rounded-3xl border border-yellow-500/20 bg-gradient-to-r from-yellow-400/10 to-yellow-300/10 px-6 py-5 text-center text-lg font-bold text-yellow-100 shadow-[0_0_25px_rgba(250,204,21,0.08)] transition hover:border-yellow-400/40"
         >
-          ⚡ Complete your profile to increase trust score and get hired faster!
+          {t("wd.completeProfile")}
         </Link>
       )}
 
       {/* JOBS */}
       <div>
         <h2 className="mb-6 text-3xl font-black text-white">
-          🔥 Latest Opportunities
+          {t("wd.latest")}
         </h2>
 
         {jobs.length === 0 ? (
           <div className="rounded-3xl border border-white/10 bg-black/40 p-8 text-zinc-400">
-            No jobs available right now.
+            {t("wd.noJobs")}
           </div>
         ) : (
           <div className="grid gap-5">
@@ -232,35 +234,36 @@ export default async function WorkerDashboard() {
                 </h4>
 
                 <p className="mb-4 text-sm leading-6 text-zinc-400">
-                  {job.description ||
-                    "Immediate joining required for this local work opportunity."}
+                  {job.description}
                 </p>
 
                 <div className="flex flex-wrap gap-2">
                   <span className="rounded-full bg-yellow-400/10 px-3 py-1 text-xs font-semibold text-yellow-300">
-                    Verified Owner
+                    {job.category}
                   </span>
 
-                  <span className="rounded-full bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-300">
-                    Urgent Hiring
-                  </span>
+                  {job.urgency === "HIGH" && (
+                    <span className="rounded-full bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-300">
+                      {t("wd.urgent")}
+                    </span>
+                  )}
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-4 text-sm text-zinc-400">
-                  <span>📍 {job.location || "Location not added"}</span>
+                  <span>📍 {job.location || t("wd.noLocation")}</span>
 
                   <span>
-                    💰 {job.wage ? `₹${job.wage}` : "Wage not added"}
+                    💰 ₹{job.budgetMin} - ₹{job.budgetMax}
                   </span>
                 </div>
 
                 <div className="mt-6 flex items-center justify-between">
                   <span className="text-xs text-zinc-500">
-                    Posted recently
+                    {new Date(job.createdAt).toLocaleDateString("en-IN")}
                   </span>
 
                   <span className="rounded-full bg-yellow-400 px-5 py-2 text-sm font-bold text-black shadow-[0_0_20px_rgba(250,204,21,0.35)]">
-                    View Job
+                    {t("wd.viewJob")}
                   </span>
                 </div>
               </Link>

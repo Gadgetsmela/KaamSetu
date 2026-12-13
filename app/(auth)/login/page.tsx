@@ -4,8 +4,10 @@ import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { dashboardFor, safeNextPath } from "@/lib/auth/redirect";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function LoginPage() {
+  const { t } = useLanguage();
   const [showPassword, setShowPassword] = useState(false);
   // Pehle yahan demo account ka phone aur password pehle se bhara rehta tha
   const [phone, setPhone] = useState("");
@@ -27,7 +29,7 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (!data.success) {
-        setMessage(data.message || "Login failed");
+        setMessage(data.message || t("auth.loginFailed"));
         return;
       }
 
@@ -35,7 +37,7 @@ export default function LoginPage() {
       const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
       window.location.href = next || dashboardFor(data.data.role);
     } catch {
-      setMessage("Network error. Dobara try karein.");
+      setMessage(t("auth.networkError"));
     } finally {
       setLoading(false);
     }
@@ -43,14 +45,14 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md space-y-4 rounded-xl bg-white p-6 shadow">
-      <h1 className="text-2xl font-bold">Login</h1>
+      <h1 className="text-2xl font-bold">{t("auth.login")}</h1>
 
       <form onSubmit={submit} className="space-y-4">
         <input
           className="w-full rounded border p-3"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="Phone number ya email"
+          placeholder={t("auth.phoneOrEmail")}
           autoComplete="username"
           required
         />
@@ -61,14 +63,14 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded border p-3 pr-12"
-            placeholder="Password"
+            placeholder={t("auth.password")}
             autoComplete="current-password"
             required
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            aria-label={showPassword ? "Password chhupayein" : "Password dikhayein"}
+            aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-yellow-400"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -80,7 +82,7 @@ export default function LoginPage() {
           disabled={loading}
           className="w-full rounded bg-yellow-400 p-3 font-bold text-black hover:bg-yellow-300 disabled:opacity-60"
         >
-          {loading ? "Logging in..." : "Login"}
+          {loading ? t("auth.loggingIn") : t("auth.login")}
         </button>
       </form>
 
@@ -90,26 +92,26 @@ export default function LoginPage() {
         href="/api/auth/google"
         className="block w-full rounded border p-3 text-center font-semibold"
       >
-        Google se login karein
+        {t("auth.google")}
       </a>
 
       {/* Naya account banane ka rasta */}
       <div className="border-t pt-4 text-center text-sm">
-        <p className="mb-3 text-gray-500">Naya account banana hai?</p>
+        <p className="mb-3 text-gray-500">{t("auth.newAccount")}</p>
         <div className="grid grid-cols-2 gap-3">
           <Link
             href="/signup?role=WORKER"
             className="rounded-lg border border-yellow-400 p-3 font-semibold"
           >
-            👷 Worker signup
-            <span className="block text-xs font-normal text-gray-500">Kaam dhundhna hai</span>
+            👷 {t("auth.workerSignup")}
+            <span className="block text-xs font-normal text-gray-500">{t("auth.workerHint")}</span>
           </Link>
           <Link
             href="/signup?role=OWNER"
             className="rounded-lg border border-yellow-400 p-3 font-semibold"
           >
-            🏢 Owner signup
-            <span className="block text-xs font-normal text-gray-500">Kaam dena hai</span>
+            🏢 {t("auth.ownerSignup")}
+            <span className="block text-xs font-normal text-gray-500">{t("auth.ownerHint")}</span>
           </Link>
         </div>
       </div>

@@ -3,12 +3,12 @@
 import { createContext, useContext, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { langDir, type Lang } from "@/lib/i18n/languages";
-import { getMessages, type MessageKey } from "@/lib/i18n/messages";
+import { getMessages, translate, type MessageKey, type TranslateVars } from "@/lib/i18n/messages";
 
 type LanguageContextValue = {
   lang: Lang;
   setLang: (lang: Lang) => Promise<void>;
-  t: (key: MessageKey) => string;
+  t: (key: MessageKey, vars?: TranslateVars) => string;
   changing: boolean;
 };
 
@@ -44,7 +44,7 @@ export function LanguageProvider({
 
   return (
     <LanguageContext.Provider
-      value={{ lang, setLang, t: (key) => messages[key], changing }}
+      value={{ lang, setLang, t: (key, vars) => translate(messages, key, vars), changing }}
     >
       {children}
     </LanguageContext.Provider>

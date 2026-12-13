@@ -2,28 +2,29 @@
 
 import { Briefcase, ShieldCheck, Star, Users } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useLanguage } from "./LanguageProvider";
 
 const stats = [
   {
-    label: "Active Workers",
+    label: "stats.workers" as const,
     value: 1200,
     suffix: "+",
     icon: Users,
   },
   {
-    label: "Jobs Posted",
+    label: "stats.jobs" as const,
     value: 850,
     suffix: "+",
     icon: Briefcase,
   },
   {
-    label: "Verified Flow",
+    label: "stats.verified" as const,
     value: 100,
     suffix: "%",
     icon: ShieldCheck,
   },
   {
-    label: "Trust Score",
+    label: "stats.trust" as const,
     value: 98,
     suffix: "%",
     icon: Star,
@@ -62,6 +63,7 @@ function CountUp({ end, suffix }: { end: number; suffix: string }) {
 }
 
 export default function PremiumStats() {
+  const { t } = useLanguage();
   return (
     <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
       {stats.map((item) => {
@@ -89,7 +91,7 @@ export default function PremiumStats() {
               </h3>
 
               <p className="mt-2 text-sm font-semibold text-white/75">
-                {item.label}
+                {t(item.label)}
               </p>
             </div>
           </div>

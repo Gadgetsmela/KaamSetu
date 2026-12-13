@@ -5,6 +5,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { getT } from "@/lib/i18n/server";
 
 async function getJobs() {
   try {
@@ -28,6 +29,7 @@ async function getJobs() {
 
 export default async function JobsPage() {
   const jobs = await getJobs();
+  const t = await getT();
 
   return (
     <div className="space-y-6">
@@ -37,17 +39,16 @@ export default async function JobsPage() {
           <Sparkles size={18} />
 
           <span className="text-xs font-semibold uppercase tracking-[0.2em]">
-            KaamSetu Jobs
+            {t("jobs.kicker")}
           </span>
         </div>
 
         <h1 className="mt-3 text-2xl font-bold text-white md:text-4xl">
-          Find Trusted Local Jobs
+          {t("jobs.title")}
         </h1>
 
         <p className="mt-2 max-w-2xl text-sm text-slate-300">
-          Verified work opportunities near you. Safe hiring,
-          clear budget and trusted owners.
+          {t("jobs.sub")}
         </p>
 
         <div className="mt-5 grid gap-3 md:grid-cols-3">
@@ -62,7 +63,7 @@ export default async function JobsPage() {
             </p>
 
             <p className="text-xs text-slate-400">
-              Active Jobs
+              {t("jobs.active")}
             </p>
           </div>
 
@@ -73,11 +74,11 @@ export default async function JobsPage() {
             />
 
             <p className="mt-2 text-lg font-bold text-white">
-              Verified
+              {t("jobs.verified")}
             </p>
 
             <p className="text-xs text-slate-400">
-              Owner Safety
+              {t("jobs.ownerSafety")}
             </p>
           </div>
 
@@ -88,11 +89,11 @@ export default async function JobsPage() {
             />
 
             <p className="mt-2 text-lg font-bold text-white">
-              Local
+              {t("jobs.local")}
             </p>
 
             <p className="text-xs text-slate-400">
-              Nearby Work
+              {t("jobs.nearby")}
             </p>
           </div>
         </div>

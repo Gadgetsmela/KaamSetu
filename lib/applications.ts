@@ -81,11 +81,12 @@ export async function updateApplicationStatus(params: {
         data: {
           userId: app.workerId,
           type: status === "ACCEPTED" ? "APPLICATION_ACCEPTED" : "APPLICATION_REJECTED",
-          title: status === "ACCEPTED" ? "Aap select ho gaye!" : "Application update",
+          // English me save; notifications page title ko user ki bhasha me dikhata hai
+          title: status === "ACCEPTED" ? "You have been selected!" : "Application update",
           body:
             status === "ACCEPTED"
-              ? `Aap "${app.job.title}" job ke liye select ho gaye hain.`
-              : `"${app.job.title}" job ke liye aapki application reject ho gayi.`,
+              ? `You have been selected for "${app.job.title}". Check My Bookings.`
+              : `Your application for "${app.job.title}" was not selected.`,
         },
       });
     }
