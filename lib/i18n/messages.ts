@@ -45,11 +45,12 @@ const en = { ...nav, ...common.en, ...worker.en, ...owner.en, ...admin.en };
 export type MessageKey = keyof typeof en;
 type Messages = Partial<Record<MessageKey, string>>;
 
-// Pages ke Hindi aur Bangla shabd. Baaki bhashaon me abhi sirf navbar translate hai,
+// Pages ke Hindi, Bangla aur Urdu shabd. Baaki bhashaon me abhi sirf navbar translate hai,
 // baaki text English me dikhega.
 const pageWords: Partial<Record<Lang, Messages>> = {
   hi: { ...common.hi, ...worker.hi, ...owner.hi, ...admin.hi },
   bn: { ...common.bn, ...worker.bn, ...owner.bn, ...admin.bn },
+  ur: { ...common.ur, ...worker.ur, ...owner.ur, ...admin.ur },
 };
 
 const messages: Record<Lang, Messages> = {
