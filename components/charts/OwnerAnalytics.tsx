@@ -10,47 +10,31 @@ import {
   YAxis,
 } from "recharts";
 
-const data = [
-  {
-    name: "Mon",
-    applications: 4,
-  },
-  {
-    name: "Tue",
-    applications: 7,
-  },
-  {
-    name: "Wed",
-    applications: 5,
-  },
-  {
-    name: "Thu",
-    applications: 9,
-  },
-  {
-    name: "Fri",
-    applications: 12,
-  },
-  {
-    name: "Sat",
-    applications: 8,
-  },
-  {
-    name: "Sun",
-    applications: 15,
-  },
-];
+type DayPoint = { name: string; applications: number };
 
-export default function OwnerAnalytics() {
+// Data ab dashboard se aata hai (asli applications). Pehle yahan
+// Mon-Sun ke banawati numbers likhe hue the.
+
+export default function OwnerAnalytics({
+  data,
+  title,
+  subtitle,
+  seriesLabel,
+}: {
+  data: DayPoint[];
+  title: string;
+  subtitle: string;
+  seriesLabel: string;
+}) {
   return (
     <div className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
       <div className="mb-5">
         <h2 className="text-xl font-black text-white">
-          Hiring Analytics
+          {title}
         </h2>
 
         <p className="text-sm text-slate-400">
-          Weekly applications growth overview.
+          {subtitle}
         </p>
       </div>
 
@@ -61,13 +45,14 @@ export default function OwnerAnalytics() {
 
             <XAxis dataKey="name" stroke="#94a3b8" />
 
-            <YAxis stroke="#94a3b8" />
+            <YAxis stroke="#94a3b8" allowDecimals={false} />
 
             <Tooltip />
 
             <Line
               type="monotone"
               dataKey="applications"
+              name={seriesLabel}
               stroke="#facc15"
               strokeWidth={3}
             />

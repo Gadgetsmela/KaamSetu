@@ -2,6 +2,8 @@ import Link from "next/link";
 import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/getUser";
+import { getT } from "@/lib/i18n/server";
+import type { MessageKey } from "@/lib/i18n/messages";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -24,6 +26,7 @@ export default async function OwnerWorkerProfilePage({
   const viewer = await getUser();
   if (!viewer || (viewer.role !== "OWNER" && viewer.role !== "ADMIN")) redirect("/login");
 
+  const t = await getT();
   const { workerId } = await params;
 
   const worker = await prisma.user.findUnique({
@@ -37,7 +40,9 @@ export default async function OwnerWorkerProfilePage({
           rating: true,
         },
       },
+      // Owner ko sirf apni jobs par aayi applications dikhein (doosre owners ki nahi)
       applications: {
+        where: viewer.role === "ADMIN" ? {} : { job: { ownerId: viewer.userId } },
         include: {
           job: true,
         },
@@ -52,7 +57,7 @@ export default async function OwnerWorkerProfilePage({
   if (!worker) {
     return (
       <div className="rounded-3xl border border-white/10 bg-white/5 p-6 text-white">
-        Worker not found.
+        {t("ow.notFound")}
       </div>
     );
   }
@@ -63,10 +68,27 @@ export default async function OwnerWorkerProfilePage({
   // Koi review nahi to "0.0" nahi, "New" (0.0 dekh kar lagta hai worker bura hai)
   const ratingLabel =
     reviewCount > 0
-      ? `Rating ${(
+      ? `${t("wd.rating")} ${(
           worker.receivedReviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount
         ).toFixed(1)} (${reviewCount})`
-      : "Abhi koi rating nahi";
+      : t("ow.noRating");
+
+  // Phone/WhatsApp sirf tab, jab worker ne is owner ki kisi job par apply kiya ho
+  const canContact = viewer.role === "ADMIN" || worker.applications.length > 0;
+
+  const statusKeys: Record<string, MessageKey> = {
+    APPLIED: "status.applied",
+    SHORTLISTED: "status.shortlisted",
+    ACCEPTED: "status.accepted",
+    REJECTED: "status.rejected",
+    WITHDRAWN: "status.withdrawn",
+    CANCELLED: "status.cancelled",
+  };
+  const availabilityKeys: Record<string, MessageKey> = {
+    FULL_TIME: "wp.fullTime",
+    PART_TIME: "wp.partTime",
+    EMERGENCY: "wp.emergency",
+  };
 
   // Badge sirf tab, jab admin ne sach me Aadhaar verify kiya ho.
   // Pehle har worker ko "Verified Worker" aur "Trust 85%" dikhta tha, chahe profile khaali ho.
@@ -100,7 +122,7 @@ export default async function OwnerWorkerProfilePage({
         className="inline-flex items-center gap-2 text-sm font-bold text-yellow-300"
       >
         <ArrowLeft size={16} />
-        Back to Dashboard
+        {t("ow.back")}
       </Link>
 
       <section className="relative overflow-hidden rounded-[2rem] border border-yellow-400/20 bg-gradient-to-br from-slate-950 via-slate-900 to-black p-6 shadow-2xl">
@@ -121,27 +143,31 @@ export default async function OwnerWorkerProfilePage({
               {isVerified ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-green-400/10 px-3 py-1 text-xs font-bold text-green-300">
                   <BadgeCheck size={14} />
-                  Verified Worker
+                  {t("wd.verified")}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-slate-300">
-                  Abhi verified nahi
+                  {t("od.notVerified")}
                 </span>
               )}
             </div>
 
             <p className="mt-2 text-sm text-slate-300">
               {isVerified
-                ? "Aadhaar verified worker. Skills, experience aur rating neeche dekhein."
-                : "Is worker ka Aadhaar abhi verify nahi hua hai."}
+                ? t("ow.verifiedSub")
+                : t("ow.notVerifiedSub")}
             </p>
 
             <div className="mt-4 flex flex-wrap gap-3">
               <InfoBadge icon={<Star size={15} />} label={ratingLabel} />
-              <InfoBadge icon={<ShieldCheck size={15} />} label={`Trust ${trustScore}%`} />
+              <InfoBadge icon={<ShieldCheck size={15} />} label={`${t("stats.trust")} ${trustScore}%`} />
               <InfoBadge
                 icon={<Briefcase size={15} />}
-                label={profile?.availability || "Available"}
+                label={
+                  profile?.availability && availabilityKeys[profile.availability]
+                    ? t(availabilityKeys[profile.availability])
+                    : profile?.availability || t("ow.available")
+                }
               />
               <InfoBadge
                 icon={<UserCheck size={15} />}
@@ -153,20 +179,20 @@ export default async function OwnerWorkerProfilePage({
       </section>
 
       <section className="grid gap-4 md:grid-cols-3">
-        <ProfileCard title="Location">
+        <ProfileCard title={t("ow.location")}>
           <div className="flex items-center gap-2 text-slate-300">
             <MapPin size={18} className="text-yellow-300" />
-            {profile?.location || "Not added"}
+            {profile?.location || t("ow.notAdded")}
           </div>
         </ProfileCard>
 
-        <ProfileCard title="Experience">
+        <ProfileCard title={t("trust.experience")}>
           <p className="text-2xl font-black text-yellow-300">
-            {profile?.experienceYears || 0} Years
+            {t("wp.nYears", { count: profile?.experienceYears || 0 })}
           </p>
         </ProfileCard>
 
-        <ProfileCard title="Expected Budget">
+        <ProfileCard title={t("ow.wage")}>
           <div className="flex items-center gap-2">
             <Wallet size={20} className="text-green-300" />
             <p className="text-2xl font-black text-green-300">
@@ -177,7 +203,7 @@ export default async function OwnerWorkerProfilePage({
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <ProfileCard title="Skills">
+        <ProfileCard title={t("ow.skills")}>
           {profile?.skills?.length ? (
             <div className="flex flex-wrap gap-2">
               {profile.skills.map((skill) => (
@@ -190,24 +216,25 @@ export default async function OwnerWorkerProfilePage({
               ))}
             </div>
           ) : (
-            <p className="text-sm text-slate-400">No skills added.</p>
+            <p className="text-sm text-slate-400">{t("ow.noSkills")}</p>
           )}
         </ProfileCard>
 
-        <ProfileCard title="About Worker">
+        <ProfileCard title={t("ow.about")}>
           <p className="text-sm leading-6 text-slate-300">
-            {profile?.bio || "Worker ne abhi apna bio add nahi kiya hai."}
+            {profile?.bio || t("ow.noBio")}
           </p>
         </ProfileCard>
       </section>
 
+      {canContact ? (
       <section className="grid grid-cols-2 gap-3">
         <a
           href={callLink}
           className="inline-flex items-center justify-center gap-2 rounded-2xl bg-yellow-400 px-4 py-3 font-black text-black"
         >
           <Phone size={18} />
-          Call Worker
+          {t("ow.call")}
         </a>
 
         <a
@@ -220,14 +247,19 @@ export default async function OwnerWorkerProfilePage({
           WhatsApp
         </a>
       </section>
+      ) : (
+        <p className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
+          {t("ow.contactLocked")}
+        </p>
+      )}
 
       <section className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-        <h2 className="text-xl font-black">Recent Applications</h2>
+        <h2 className="text-xl font-black">{t("ow.recentApps")}</h2>
 
         <div className="mt-4 space-y-3">
           {worker.applications.length === 0 ? (
             <p className="text-sm text-slate-400">
-              Is worker ki recent applications nahi mili.
+              {t("ow.noApps")}
             </p>
           ) : (
             worker.applications.map((app) => (
@@ -239,12 +271,12 @@ export default async function OwnerWorkerProfilePage({
                   <div>
                     <p className="font-bold">{app.job.title}</p>
                     <p className="text-xs text-slate-400">
-                      Application status
+                      {t("ow.appStatus")}
                     </p>
                   </div>
 
                   <span className="rounded-full bg-yellow-400/10 px-3 py-1 text-xs font-bold text-yellow-300">
-                    {app.status}
+                    {statusKeys[app.status] ? t(statusKeys[app.status]) : app.status}
                   </span>
                 </div>
               </div>

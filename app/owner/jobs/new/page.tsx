@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/components/LanguageProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 
 const categories = [
   "Painter",
@@ -13,6 +15,18 @@ const categories = [
   "AC Repair",
   "Other",
 ];
+
+// Category English me save hoti hai; button par user ki bhasha me dikhti hai
+const categoryKeys: Record<string, MessageKey> = {
+  Painter: "skill.painter",
+  Plumber: "skill.plumber",
+  Electrician: "skill.electrician",
+  Carpenter: "skill.carpenter",
+  Cleaner: "skill.cleaner",
+  Labour: "pj.cat.labour",
+  "AC Repair": "pj.cat.ac",
+  Other: "wp.other",
+};
 
 const initial = {
   language: "hi",
@@ -35,7 +49,10 @@ const initial = {
 
 export default function CreateJobPage() {
   const router = useRouter();
-  const [form, setForm] = useState(initial);
+  const { t, lang } = useLanguage();
+  // Job likhne ki bhasha: app Hindi me hai to shuru me Hindi
+  const [form, setForm] = useState({ ...initial, language: lang === "hi" ? "hi" : "en" });
+  const catLabel = (cat: string) => (categoryKeys[cat] ? t(categoryKeys[cat]) : cat);
   const [step, setStep] = useState(1);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -53,11 +70,11 @@ export default function CreateJobPage() {
     try {
       for (const file of Array.from(files)) {
         if (!file.type.startsWith("image/")) {
-          setMessage(`${file.name}: sirf image file chalegi`);
+          setMessage(`${file.name}: ${t("wp.msg.onlyImages")}`);
           continue;
         }
         if (file.size > 5 * 1024 * 1024) {
-          setMessage(`${file.name}: photo 5MB se chhoti honi chahiye`);
+          setMessage(`${file.name}: ${t("wp.msg.tooBig")}`);
           continue;
         }
 
@@ -75,12 +92,12 @@ export default function CreateJobPage() {
         if (res.ok && data.success && data.url) {
           setImageUrls((prev) => [...prev, data.url]);
         } else {
-          setMessage(data.message || "Photo upload fail ho gaya");
+          setMessage(data.message || t("wp.msg.uploadFailed"));
         }
       }
     } catch (error) {
       console.error(error);
-      setMessage("Photo upload fail ho gaya");
+      setMessage(t("wp.msg.uploadFailed"));
     } finally {
       setUploading(false);
       input.value = "";
@@ -119,11 +136,11 @@ export default function CreateJobPage() {
   const back = () => setStep((s) => Math.max(s - 1, 1));
 
   const missingFields = [
-    !form.title.trim() && "Job title (Step 1)",
-    !form.category.trim() && "Category (Step 1)",
-    !form.description.trim() && "Description (Step 1)",
-    !form.location.trim() && "Location (Step 3)",
-    !form.requiredDateTime && "Date/Time (Step 5)",
+    !form.title.trim() && t("pj.missing.title"),
+    !form.category.trim() && t("pj.missing.category"),
+    !form.description.trim() && t("pj.missing.description"),
+    !form.location.trim() && t("pj.missing.location"),
+    !form.requiredDateTime && t("pj.missing.date"),
   ].filter(Boolean) as string[];
 
   const canSubmit = missingFields.length === 0;
@@ -135,18 +152,18 @@ export default function CreateJobPage() {
     const budgetMax = Number(form.budgetMax || 0);
 
     if (Number.isNaN(budgetMin) || Number.isNaN(budgetMax)) {
-      setMessage("Budget mein sirf number likhein");
+      setMessage(t("pj.err.budgetNumber"));
       return;
     }
     if (budgetMin > 0 && budgetMax > 0 && budgetMin > budgetMax) {
-      setMessage("Budget Min, Budget Max se zyada nahi ho sakta");
+      setMessage(t("pj.err.budgetOrder"));
       return;
     }
 
     // datetime-local "2026-12-15T10:30" deta hai; server ko full ISO chahiye
     const when = new Date(form.requiredDateTime);
     if (Number.isNaN(when.getTime())) {
-      setMessage("Kaam ki date/time sahi chunein");
+      setMessage(t("pj.err.date"));
       return;
     }
 
@@ -183,16 +200,16 @@ export default function CreateJobPage() {
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.success) {
-        setMessage("✅ Job posted successfully");
+        setMessage(t("pj.posted"));
         router.push("/owner/dashboard");
         router.refresh();
       } else if (res.status === 401) {
-        setMessage("Session khatam ho gaya. Dobara login karein.");
+        setMessage(t("pj.err.session"));
       } else {
-        setMessage(data.message || `Job post nahi hua (error ${res.status})`);
+        setMessage(data.message || t("pj.err.failed", { status: res.status }));
       }
     } catch {
-      setMessage("Network error. Dobara try karein.");
+      setMessage(t("auth.networkError"));
     } finally {
       setLoading(false);
     }
@@ -201,10 +218,10 @@ export default function CreateJobPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div className="rounded-2xl bg-gradient-to-r from-black to-zinc-900 p-5 text-white shadow">
-        <p className="text-sm text-yellow-300">KaamSetu Owner Panel</p>
-        <h1 className="text-2xl font-bold">Create New Job</h1>
+        <p className="text-sm text-yellow-300">{t("pj.kicker")}</p>
+        <h1 className="text-2xl font-bold">{t("pj.title")}</h1>
         <p className="mt-1 text-sm text-zinc-300">
-          Trusted workers. Faster hiring. Secure bookings — sab ek hi platform par.
+          {t("pj.sub")}
         </p>
 
         <div className="mt-4 h-2 rounded-full bg-zinc-700">
@@ -214,14 +231,16 @@ export default function CreateJobPage() {
           />
         </div>
 
-        <p className="mt-2 text-xs text-zinc-300">Step {step} of 6</p>
+        <p className="mt-2 text-xs text-zinc-300">{t("pj.step", { step })}</p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-4 rounded-2xl bg-white p-4 shadow lg:col-span-2">
           {step === 1 && (
             <>
-              <h2 className="text-xl font-semibold">1. Kaisa kaam hai?</h2>
+              <h2 className="text-xl font-semibold">{t("pj.s1")}</h2>
+
+              <p className="text-sm opacity-80">{t("pj.writeIn")}</p>
 
               <div className="flex gap-2">
                 <button
@@ -260,6 +279,7 @@ export default function CreateJobPage() {
               <div className="flex flex-wrap gap-2">
                 {categories.map((cat) => (
                   <button
+                    type="button"
                     key={cat}
                     onClick={() => update("category", cat)}
                     className={`rounded-full border px-4 py-2 text-sm ${
@@ -268,7 +288,7 @@ export default function CreateJobPage() {
                         : "bg-white"
                     }`}
                   >
-                    {cat}
+                    {catLabel(cat)}
                   </button>
                 ))}
               </div>
@@ -286,7 +306,7 @@ export default function CreateJobPage() {
 
               <input
                 className="w-full rounded-xl border p-3 focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/30"
-                placeholder="Skills required: Painter, wall repair"
+                placeholder={form.language === "hi" ? "ज़रूरी स्किल: पेंटर, दीवार मरम्मत" : "Skills required: Painter, wall repair"}
                 value={form.skillRequirement}
                 onChange={(e) => update("skillRequirement", e.target.value)}
               />
@@ -295,11 +315,11 @@ export default function CreateJobPage() {
 
           {step === 2 && (
             <>
-              <h2 className="text-xl font-semibold">2. Kaam ki photos</h2>
+              <h2 className="text-xl font-semibold">{t("pj.s2")}</h2>
               <div className="rounded-2xl border border-dashed p-6 text-center">
               <div className="space-y-4">
   <label className="block text-sm font-medium text-zinc-700">
-    Upload Job Images (optional, max 5MB each)
+    {t("pj.uploadLabel")}
   </label>
 
   <input
@@ -313,7 +333,7 @@ export default function CreateJobPage() {
 
   {uploading && (
     <p className="text-sm text-yellow-400">
-      Uploading...
+      {t("wp.uploadingShort")}
     </p>
   )}
 
@@ -334,7 +354,7 @@ export default function CreateJobPage() {
           onClick={() => removeImage(url)}
           className="mt-2 w-full rounded-xl bg-red-500 py-2 text-sm font-semibold text-white"
         >
-          Remove
+          {t("pj.remove")}
         </button>
       </div>
     ))}
@@ -346,18 +366,18 @@ export default function CreateJobPage() {
 
           {step === 3 && (
             <>
-              <h2 className="text-xl font-semibold">3. Location</h2>
+              <h2 className="text-xl font-semibold">{t("pj.s3")}</h2>
 
               <input
                 className="w-full rounded-xl border p-3"
-                placeholder="Full location / Area"
+                placeholder={t("pj.location")}
                 value={form.location}
                 onChange={(e) => update("location", e.target.value)}
               />
 
               <input
                 className="w-full rounded-xl border p-3"
-                placeholder="Landmark"
+                placeholder={t("pj.landmark")}
                 value={form.landmark}
                 onChange={(e) => update("landmark", e.target.value)}
               />
@@ -366,27 +386,29 @@ export default function CreateJobPage() {
 
           {step === 4 && (
             <>
-              <h2 className="text-xl font-semibold">4. Budget & hiring type</h2>
+              <h2 className="text-xl font-semibold">{t("pj.s4")}</h2>
 
               <div className="rounded-2xl bg-yellow-50 p-4">
-                <p className="font-semibold">💡 Suggested Budget</p>
+                <p className="font-semibold">💡 {t("pj.suggested")}</p>
                 <p className="text-2xl font-bold">
                   ₹{suggestedBudget.min} - ₹{suggestedBudget.max}
                 </p>
                 <button
+                  type="button"
                   onClick={() => {
                     update("budgetMin", String(suggestedBudget.min));
                     update("budgetMax", String(suggestedBudget.max));
                   }}
                   className="mt-2 rounded-xl bg-yellow-400 px-4 py-2 text-sm font-semibold"
                 >
-                  Use Suggested Budget
+                  {t("pj.useSuggested")}
                 </button>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
                 {["FIXED", "NEGOTIABLE", "QUOTE"].map((type) => (
                   <button
+                    type="button"
                     key={type}
                     onClick={() => update("budgetType", type)}
                     className={`rounded-xl border p-3 text-sm ${
@@ -396,10 +418,10 @@ export default function CreateJobPage() {
                     }`}
                   >
                     {type === "FIXED"
-                      ? "Fixed Price"
+                      ? t("pj.fixed")
                       : type === "NEGOTIABLE"
-                      ? "Negotiable"
-                      : "Ask Workers Quote"}
+                      ? t("pj.negotiable")
+                      : t("pj.quote")}
                   </button>
                 ))}
               </div>
@@ -407,13 +429,13 @@ export default function CreateJobPage() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <input
                   className="rounded-xl border p-3"
-                  placeholder="Budget Min"
+                  placeholder={t("pj.budgetMin")}
                   value={form.budgetMin}
                   onChange={(e) => update("budgetMin", e.target.value)}
                 />
                 <input
                   className="rounded-xl border p-3"
-                  placeholder="Budget Max"
+                  placeholder={t("pj.budgetMax")}
                   value={form.budgetMax}
                   onChange={(e) => update("budgetMax", e.target.value)}
                 />
@@ -423,12 +445,12 @@ export default function CreateJobPage() {
 
           {step === 5 && (
             <>
-              <h2 className="text-xl font-semibold">5. Worker requirement</h2>
+              <h2 className="text-xl font-semibold">{t("pj.s5")}</h2>
 
               <input
                 type="number"
                 className="w-full rounded-xl border p-3"
-                placeholder="Workers required"
+                placeholder={t("pj.workers")}
                 value={form.workersRequired}
                 onChange={(e) =>
                   update("workersRequired", Number(e.target.value))
@@ -444,7 +466,7 @@ export default function CreateJobPage() {
 
               <input
                 className="w-full rounded-xl border p-3"
-                placeholder="Work duration e.g. 1 day / 4 hours"
+                placeholder={t("pj.duration")}
                 value={form.workDuration}
                 onChange={(e) => update("workDuration", e.target.value)}
               />
@@ -452,6 +474,7 @@ export default function CreateJobPage() {
               <div className="flex flex-wrap gap-2">
                 {["LOW", "MEDIUM", "HIGH"].map((u) => (
                   <button
+                    type="button"
                     key={u}
                     onClick={() => update("urgency", u)}
                     className={`rounded-full border px-4 py-2 text-sm ${
@@ -460,7 +483,7 @@ export default function CreateJobPage() {
                         : "bg-white"
                     }`}
                   >
-                    {u}
+                    {t(u === "LOW" ? "pj.urgency.low" : u === "MEDIUM" ? "pj.urgency.medium" : "pj.urgency.high")}
                   </button>
                 ))}
               </div>
@@ -469,15 +492,16 @@ export default function CreateJobPage() {
 
           {step === 6 && (
             <>
-              <h2 className="text-xl font-semibold">6. Contact & Preview</h2>
+              <h2 className="text-xl font-semibold">{t("pj.s6")}</h2>
 
               <div className="grid gap-3 sm:grid-cols-3">
                 {[
-                  ["APP_CHAT", "App Chat"],
-                  ["PHONE_CALL", "Phone Call"],
+                  ["APP_CHAT", t("pj.contact.chat")],
+                  ["PHONE_CALL", t("pj.contact.phone")],
                   ["WHATSAPP", "WhatsApp"],
                 ].map(([value, label]) => (
                   <button
+                    type="button"
                     key={value}
                     onClick={() => update("contactPreference", value)}
                     className={`rounded-xl border p-3 text-sm ${
@@ -492,25 +516,25 @@ export default function CreateJobPage() {
               </div>
 
               <div className="rounded-xl bg-zinc-50 p-4 text-sm text-zinc-600">
-                Phone/WhatsApp direct public nahi hoga. Booking ya accept ke baad
-                unlock karna safer रहेगा.
+                {t("pj.privacyNote")}
               </div>
             </>
           )}
 
           <div className="flex gap-3 pt-4">
             {step > 1 && (
-              <button onClick={back} className="rounded-xl border px-5 py-3">
-                Back
+              <button type="button" onClick={back} className="rounded-xl border px-5 py-3">
+                {t("pj.back")}
               </button>
             )}
 
             {step < 6 ? (
               <button
+                type="button"
                 onClick={next}
                 className="ml-auto rounded-xl bg-brand-500 px-5 py-3 text-white"
               >
-                Next
+                {t("pj.next")}
               </button>
             ) : (
               <button
@@ -523,14 +547,14 @@ export default function CreateJobPage() {
                     : "bg-yellow-400 text-black"
                 }`}
               >
-                {loading ? "Posting..." : uploading ? "Photo upload ho rahi hai..." : "🚀 Post Job"}
+                {loading ? t("pj.posting") : uploading ? t("wp.msg.uploading") : t("pj.post")}
               </button>
             )}
           </div>
 
           {step === 6 && !canSubmit && (
             <p className="text-sm text-red-600">
-              Post karne se pehle bharein: {missingFields.join(", ")}
+              {t("pj.fillFirst")}: {missingFields.join(", ")}
             </p>
           )}
 
@@ -538,7 +562,7 @@ export default function CreateJobPage() {
         </div>
 
         <div className="h-fit rounded-2xl bg-white p-4 shadow">
-          <p className="text-sm text-zinc-500">Live Preview</p>
+          <p className="text-sm text-zinc-500">{t("pj.preview")}</p>
           {imageUrls[0] && (
             <img
               src={imageUrls[0]}
@@ -547,25 +571,25 @@ export default function CreateJobPage() {
             />
           )}
           <h3 className="mt-2 text-xl font-bold">
-            {form.title || "Job title"}
+            {form.title || t("pj.previewTitle")}
           </h3>
           <p className="mt-1 text-sm text-zinc-500">
-            {form.category || "Category"}
+            {form.category ? catLabel(form.category) : t("pj.previewCategory")}
           </p>
 
           <div className="mt-4 space-y-2 text-sm">
-            <p>📍 {form.location || "Location"}</p>
+            <p>📍 {form.location || t("pj.s3")}</p>
             <p>
               💰 ₹{form.budgetMin || "0"} - ₹{form.budgetMax || "0"}
             </p>
-            <p>👷 Workers: {form.workersRequired}</p>
-            <p>⚡ Urgency: {form.urgency}</p>
-            <p>💬 Contact: {form.contactPreference}</p>
-            <p>📌 Type: {form.budgetType}</p>
+            <p>👷 {t("pj.workers")}: {form.workersRequired}</p>
+            <p>⚡ {t("jobDetail.urgency")}: {t(form.urgency === "LOW" ? "pj.urgency.low" : form.urgency === "HIGH" ? "pj.urgency.high" : "pj.urgency.medium")}</p>
+            <p>💬 {t("pj.contact")}: {form.contactPreference === "APP_CHAT" ? t("pj.contact.chat") : form.contactPreference === "PHONE_CALL" ? t("pj.contact.phone") : "WhatsApp"}</p>
+            <p>📌 {t("pj.budgetType")}: {form.budgetType === "FIXED" ? t("pj.fixed") : form.budgetType === "QUOTE" ? t("pj.quote") : t("pj.negotiable")}</p>
           </div>
 
           <p className="mt-4 text-sm text-zinc-600">
-            {form.description || "Job description preview..."}
+            {form.description || t("pj.previewDescription")}
           </p>
         </div>
       </div>

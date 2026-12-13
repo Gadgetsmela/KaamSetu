@@ -1,26 +1,41 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import VerifiedBadge from "@/components/VerifiedBadge";
+import { useLanguage } from "@/components/LanguageProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
+
+type Booking = {
+  id: string;
+  status: string;
+  otp: string | null;
+  otpVerified: boolean;
+  workerId: string;
+  job?: { title?: string };
+  worker?: { name?: string; workerProfile?: { verificationStatus?: string } | null };
+};
+
+const bookingStatusKeys: Record<string, MessageKey> = {
+  CONFIRMED: "booking.CONFIRMED",
+  IN_PROGRESS: "booking.IN_PROGRESS",
+  COMPLETED: "booking.COMPLETED",
+  REVIEWED: "booking.REVIEWED",
+  CANCELLED: "booking.CANCELLED",
+};
 
 export default function OwnerBookingsPage() {
-  const [bookings, setBookings] = useState<any[]>([]);
+  const { t } = useLanguage();
+  const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchBookings();
-  }, []);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
 
   async function fetchBookings() {
     try {
-      const res = await fetch("/api/owner/bookings");
+      const res = await fetch("/api/owner/bookings", { cache: "no-store" });
       const data = await res.json();
-
-      console.log("OWNER BOOKINGS API:", data);
-
-      if (data.success) {
-        setBookings(data.data);
-      }
+      if (data.success) setBookings(data.data);
     } catch (err) {
       console.error(err);
     } finally {
@@ -28,49 +43,80 @@ export default function OwnerBookingsPage() {
     }
   }
 
+  useEffect(() => {
+    fetchBookings();
+  }, []);
+
+  async function markCompleted(bookingId: string) {
+    setBusy(bookingId);
+    setMessage("");
+    try {
+      const res = await fetch(`/api/bookings/${bookingId}/progress`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "COMPLETED" }),
+      });
+      const data = await res.json();
+      if (!data.success) setMessage(data.message || t("common.somethingWrong"));
+      await fetchBookings();
+    } finally {
+      setBusy(null);
+    }
+  }
+
   if (loading) {
-    return (
-      <div className="p-6 text-white">
-        Loading bookings...
-      </div>
-    );
+    return <div className="p-6 text-white">{t("common.loading")}</div>;
   }
 
   return (
     <div className="p-6 text-white">
-      <h1 className="mb-6 text-3xl font-bold">
-        Owner Bookings
-      </h1>
+      <h1 className="mb-6 text-3xl font-bold">{t("ob.title")}</h1>
 
-      <div className="space-y-4">
-        {bookings.map((booking) => (
-          <div
-            key={booking.id}
-            className="rounded-2xl border border-yellow-500/30 bg-zinc-900 p-5"
-          >
-            <h2 className="text-xl font-semibold">
-              {booking.worker?.name || "Worker"}
-            </h2>
+      {message && <p className="mb-4 rounded-xl bg-red-500/10 p-3 font-bold text-red-300">{message}</p>}
 
-            <div className="mt-2">
-              <VerifiedBadge
-                status={
-                  booking.worker?.workerProfile
-                    ?.verificationStatus
-                }
-              />
+      {bookings.length === 0 ? (
+        <p className="rounded-2xl border border-yellow-500/30 bg-zinc-900 p-5">{t("wb.none")}</p>
+      ) : (
+        <div className="space-y-4">
+          {bookings.map((booking) => (
+            <div key={booking.id} className="rounded-2xl border border-yellow-500/30 bg-zinc-900 p-5">
+              <p className="text-sm text-zinc-400">{booking.job?.title}</p>
+
+              <Link href={`/owner/workers/${booking.workerId}`} className="text-xl font-semibold underline">
+                {booking.worker?.name || t("worker")}
+              </Link>
+
+              <div className="mt-2">
+                <VerifiedBadge status={booking.worker?.workerProfile?.verificationStatus} />
+              </div>
+
+              <p className="mt-2 text-green-400">
+                {t("trust.status")}:{" "}
+                {bookingStatusKeys[booking.status] ? t(bookingStatusKeys[booking.status]) : booking.status}
+              </p>
+
+              {/* OTP sirf tab tak, jab tak worker ne kaam shuru nahi kiya */}
+              {booking.status === "CONFIRMED" && !booking.otpVerified && booking.otp && (
+                <div className="mt-3 rounded-xl border border-yellow-400/40 bg-yellow-400/10 p-3">
+                  <p className="text-sm text-yellow-200">{t("ob.otpHint")}</p>
+                  <p className="mt-1 text-3xl font-black tracking-[0.3em] text-yellow-300">{booking.otp}</p>
+                </div>
+              )}
+
+              {booking.status === "IN_PROGRESS" && (
+                <button
+                  type="button"
+                  onClick={() => markCompleted(booking.id)}
+                  disabled={busy === booking.id}
+                  className="mt-3 rounded-xl bg-yellow-400 px-4 py-2 font-bold text-black disabled:opacity-60"
+                >
+                  {busy === booking.id ? t("wb.verifying") : t("ob.markCompleted")}
+                </button>
+              )}
             </div>
-
-            <p className="mt-2 text-zinc-300">
-              OTP: {booking.otp || "OTP not generated"}
-            </p>
-
-            <p className="mt-2 text-green-400">
-              Status: Booking Created
-            </p>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
