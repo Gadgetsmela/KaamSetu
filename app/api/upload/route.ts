@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import cloudinary from "@/lib/cloudinary";
 import { getSessionFromRequest } from "@/lib/auth/session";
-import { uploadPrivateImage } from "@/lib/aadhaar";
+import { uploadPrivateImage } from "@/lib/aadhaarPrivacy";
 
 export const runtime = "nodejs";
 

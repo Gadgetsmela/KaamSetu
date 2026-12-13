@@ -11,7 +11,7 @@ import {
   isPrivateImageRef,
   isValidAadhaar,
   maskAadhaar,
-} from "@/lib/aadhaar";
+} from "@/lib/aadhaarPrivacy";
 
 export async function GET() {
   try {

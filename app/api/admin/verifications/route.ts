@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getUser } from "@/lib/getUser";
-import { signedViewUrl } from "@/lib/aadhaar";
+import { signedViewUrl } from "@/lib/aadhaarPrivacy";
 
 export async function GET() {
   try {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getUser } from "@/lib/getUser";
-import { deletePrivateImage } from "@/lib/aadhaar";
+import { deletePrivateImage } from "@/lib/aadhaarPrivacy";
 
 export async function PATCH(req: Request) {
   try {
