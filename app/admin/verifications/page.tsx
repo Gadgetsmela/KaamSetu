@@ -99,7 +99,7 @@ export default function AdminVerificationsPage() {
   return (
     <main className="min-h-screen bg-black px-4 py-6 text-white">
       <div className="mx-auto max-w-6xl">
-        <div className="rounded-3xl border border-yellow-500/20 bg-zinc-950 p-5 shadow-2xl shadow-yellow-500/5">
+        <div className="rounded-3xl border border-white/10 bg-zinc-950 p-5 shadow-2xl">
           <p className="text-sm font-medium text-yellow-400">
             KaamSetu Admin Panel
           </p>
@@ -115,13 +115,13 @@ export default function AdminVerificationsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/10 px-4 py-3 text-sm text-yellow-300">
+            <div className="rounded-2xl border border-white/10 bg-yellow-500/10 px-4 py-3 text-sm text-yellow-300">
               Pending Requests: {profiles.length}
             </div>
           </div>
 
           {message && (
-            <div className="mt-5 rounded-2xl border border-yellow-500/30 bg-yellow-500/10 p-3 text-sm text-yellow-300">
+            <div className="mt-5 rounded-2xl border border-white/10 bg-yellow-500/10 p-3 text-sm text-yellow-300">
               {message}
             </div>
           )}
@@ -143,7 +143,7 @@ export default function AdminVerificationsPage() {
               return (
                 <div
                   key={realProfileId}
-                  className="rounded-3xl border border-yellow-500/20 bg-zinc-950 p-5 shadow-xl shadow-yellow-500/5"
+                  className="rounded-3xl border border-white/10 bg-zinc-950 p-5 shadow-xl"
                 >
                   <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                     <div>

@@ -103,10 +103,8 @@ export default async function OwnerDashboard() {
   return (
     <div className="space-y-6 pb-10">
       {/* HERO */}
-      <section className="relative overflow-hidden rounded-[2rem] border border-yellow-400/20 bg-gradient-to-br from-slate-950 via-slate-900 to-black p-6 text-white shadow-2xl">
-        <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full bg-yellow-400/10 blur-3xl" />
+      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-950 via-slate-900 to-black p-6 text-white shadow-2xl">
 
-        <div className="absolute -bottom-20 -left-20 h-52 w-52 rounded-full bg-cyan-400/10 blur-3xl" />
 
         <div className="relative">
           <h1 className="mt-4 text-3xl font-black">
@@ -122,7 +120,7 @@ export default async function OwnerDashboard() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/owner/jobs/new"
-              className="inline-flex items-center gap-2 rounded-full bg-yellow-400 px-5 py-3 text-sm font-black text-black shadow-lg shadow-yellow-500/20 transition-all duration-300 hover:scale-[1.02] hover:shadow-yellow-500/30"
+              className="inline-flex items-center gap-2 rounded-full bg-yellow-400 px-5 py-3 text-sm font-black text-black shadow-lg transition-all duration-300 hover:scale-[1.02]"
             >
               <PlusCircle size={18} />
               {t("pj.title")}
@@ -130,7 +128,7 @@ export default async function OwnerDashboard() {
 
             <Link
               href="/owner/bookings"
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-5 py-3 text-sm font-bold text-white backdrop-blur-xl transition-all duration-300 hover:border-yellow-400/30 hover:bg-white/20"
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-5 py-3 text-sm font-bold text-white backdrop-blur-xl transition-all duration-300 hover:border-white/25 hover:bg-white/20"
             >
               <Clock size={18} />
               {t("od.viewBookings")}
@@ -236,7 +234,7 @@ export default async function OwnerDashboard() {
               <Link
                 key={job.id}
                 href={`/owner/jobs/${job.id}`}
-                className="block rounded-3xl border border-white/10 bg-white/5 p-5 text-white backdrop-blur-xl transition-all duration-300 hover:scale-[1.01] hover:border-yellow-400/30 hover:bg-white/10"
+                className="block rounded-3xl border border-white/10 bg-white/5 p-5 text-white backdrop-blur-xl transition-all duration-300 hover:scale-[1.01] hover:border-white/25 hover:bg-white/10"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -287,7 +285,7 @@ export default async function OwnerDashboard() {
                 {latestApplications.map((app) => (
                   <div
                     key={app.id}
-                    className="rounded-2xl border border-white/10 bg-black/20 p-4 transition-all duration-300 hover:border-yellow-400/30"
+                    className="rounded-2xl border border-white/10 bg-black/20 p-4 transition-all duration-300 hover:border-white/25"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -338,7 +336,7 @@ export default async function OwnerDashboard() {
                     <div className="mt-4 grid grid-cols-2 gap-2">
                       <Link
                         href={`/owner/workers/${app.workerId}`}
-                        className="rounded-xl bg-yellow-400 px-3 py-2 text-center text-xs font-black text-black transition hover:shadow-lg hover:shadow-yellow-500/20"
+                        className="rounded-xl bg-yellow-400 px-3 py-2 text-center text-xs font-black text-black transition hover:shadow-lg"
                       >
                         {t("od.viewProfile")}
                       </Link>
@@ -376,7 +374,7 @@ function StatCard({
   tone: string;
 }) {
   return (
-    <div className="rounded-3xl border border-white/10 bg-white/5 p-4 text-white backdrop-blur-xl transition-all duration-300 hover:scale-[1.02] hover:border-yellow-400/30">
+    <div className="rounded-3xl border border-white/10 bg-white/5 p-4 text-white backdrop-blur-xl transition-all duration-300 hover:scale-[1.02] hover:border-white/25">
       <div className={tone}>{icon}</div>
 
       <p className="mt-3 text-xs text-slate-400">
@@ -403,7 +401,7 @@ function QuickAction({
   return (
     <Link
       href={href}
-      className="flex items-center justify-between rounded-3xl border border-white/10 bg-white/5 p-4 text-white backdrop-blur-xl transition-all duration-300 hover:scale-[1.02] hover:border-yellow-400/30 hover:bg-white/10"
+      className="flex items-center justify-between rounded-3xl border border-white/10 bg-white/5 p-4 text-white backdrop-blur-xl transition-all duration-300 hover:scale-[1.02] hover:border-white/25 hover:bg-white/10"
     >
       <span className="font-black">
         {title}

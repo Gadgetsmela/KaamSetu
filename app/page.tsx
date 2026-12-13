@@ -1,342 +1,205 @@
-import BrandSplash from "@/components/BrandSplash";
 import Link from "next/link";
-import PremiumStats from "@/components/PremiumStats";
+import { ArrowRight, BadgeCheck, KeyRound, Star } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
+import { prisma } from "@/lib/prisma";
+import { LogoMark } from "@/components/Logo";
 
-import {
-  ShieldCheck,
-  Briefcase,
-  Users,
-  Star,
-  Bell,
-  ArrowRight,
-  BadgeCheck,
-  CheckCircle2,
-} from "lucide-react";
+// Home page: do saaf raaste (kaam chahiye / kaarigar chahiye), kaam ki
+// categories, aur bharose ke 3 asli kaaran. Koi nakli number nahi.
+
+// Category tile → /jobs?q=<category> (jobs page isi se search bharta hai)
+const CATEGORIES = [
+  { q: "Mason", key: "skill.mason", icon: "🧱" },
+  { q: "Painter", key: "skill.painter", icon: "🎨" },
+  { q: "Electrician", key: "skill.electrician", icon: "⚡" },
+  { q: "Plumber", key: "skill.plumber", icon: "🔧" },
+  { q: "Carpenter", key: "skill.carpenter", icon: "🪚" },
+  { q: "Helper", key: "skill.helper", icon: "🧰" },
+  { q: "Cleaner", key: "skill.cleaner", icon: "🧹" },
+  { q: "Driver", key: "skill.driver", icon: "🚗" },
+] as const;
+
+// Asli ginti tabhi dikhayein jab itni ho ki bharosa badhaye
+const MIN_WORKERS_TO_SHOW = 20;
+
+async function getCounts() {
+  try {
+    const [workers, jobs] = await Promise.all([
+      prisma.user.count({ where: { role: "WORKER", isActive: true } }),
+      prisma.job.count(),
+    ]);
+    return { workers, jobs };
+  } catch {
+    return { workers: 0, jobs: 0 };
+  }
+}
 
 export default async function HomePage() {
   const t = await getT();
+  const counts = await getCounts();
+
   return (
-    <div className="space-y-10 pb-10">
-      {/* HERO SECTION */}
-      <section className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] border border-yellow-500/10 bg-[#0b0b0f] p-6 shadow-[0_0_60px_rgba(255,215,0,0.06)] sm:p-10">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,#7c3aed22,transparent_35%)]" />
-        <div className="absolute inset-0 bg-gradient-to-br from-black via-[#11111a] to-[#18181f]" />
+    <div className="space-y-12 pb-12 pt-4">
+      {/* HERO */}
+      <section className="rounded-3xl border border-white/10 bg-[#141418] p-6 sm:p-12">
+        <p className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-sm font-semibold text-zinc-300">
+          <span className="h-2 w-2 rounded-full bg-green-400" aria-hidden="true" />
+          {t("home.badge")}
+        </p>
 
-        <div className="relative space-y-8">
-          {/* TOP BADGE */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-yellow-400/20 bg-yellow-400/10 px-4 py-2 text-sm font-medium text-yellow-300 backdrop-blur-xl">
-            <ShieldCheck size={16} />
-            {t("home.badge")}
-          </div>
+        <h1 className="mt-6 max-w-3xl text-5xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-7xl">
+          {t("home.hero.title")}
+        </h1>
 
-          {/* HERO CONTENT */}
-          <div className="max-w-4xl">
-            <h1 className="text-5xl font-extrabold leading-tight tracking-tight text-white sm:text-7xl">
-              {t("home.hero.before")}{" "}
-              <span className="bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent">
-                {t("home.hero.highlight")}
-              </span>{" "}
-              {t("home.hero.after")}
-            </h1>
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-zinc-300 sm:text-xl">
+          {t("home.hero.sub")}
+        </p>
 
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-gray-300 sm:text-xl">
-              {t("home.hero.sub")}
-            </p>
-          </div>
+        {/* Do raaste: worker aur owner */}
+        <div className="mt-8 grid gap-3 sm:max-w-2xl sm:grid-cols-2">
+          <Link
+            href="/signup?role=WORKER"
+            className="group flex flex-col rounded-2xl bg-yellow-400 px-6 py-4 text-black transition hover:bg-yellow-300"
+          >
+            <span className="flex items-center justify-between text-xl font-extrabold">
+              {t("home.cta.worker")}
+              <ArrowRight size={22} className="transition group-hover:translate-x-1" />
+            </span>
+            <span className="text-sm font-semibold opacity-75">{t("home.cta.workerHint")}</span>
+          </Link>
 
-          {/* CTA BUTTONS */}
-          <div className="flex flex-col gap-4 sm:flex-row">
+          <Link
+            href="/signup?role=OWNER"
+            className="group flex flex-col rounded-2xl border border-white/20 px-6 py-4 text-white transition hover:border-white/40 hover:bg-white/5"
+          >
+            <span className="flex items-center justify-between text-xl font-extrabold">
+              {t("home.cta.owner")}
+              <ArrowRight size={22} className="transition group-hover:translate-x-1" />
+            </span>
+            <span className="text-sm font-semibold text-zinc-400">{t("home.cta.ownerHint")}</span>
+          </Link>
+        </div>
+
+        {counts.workers >= MIN_WORKERS_TO_SHOW && (
+          <p className="mt-6 text-sm font-semibold text-zinc-400">
+            {t("home.stats.line", { workers: counts.workers, jobs: counts.jobs })}
+          </p>
+        )}
+      </section>
+
+      {/* CATEGORIES */}
+      <section>
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <h2 className="text-2xl font-extrabold text-white sm:text-3xl">{t("home.cats.title")}</h2>
+          <Link href="/jobs" className="shrink-0 text-sm font-bold text-yellow-400 hover:text-yellow-300">
+            {t("home.cats.all")} →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {CATEGORIES.map((cat) => (
             <Link
-              href="/role-select"
-              className="group inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-yellow-300 to-yellow-500 px-8 py-4 text-lg font-bold text-black transition-all duration-300 hover:scale-105 hover:shadow-[0_0_35px_rgba(255,215,0,0.45)]"
+              key={cat.q}
+              href={`/jobs?q=${encodeURIComponent(cat.q)}`}
+              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#141418] p-4 transition hover:border-white/25"
             >
-              {t("home.getStarted")}
-              <ArrowRight
-                size={20}
-                className="ml-2 transition-transform group-hover:translate-x-1"
-              />
+              <span className="text-3xl" aria-hidden="true">{cat.icon}</span>
+              <span className="text-lg font-bold text-white">{t(cat.key)}</span>
             </Link>
-
-            <Link
-              href="/jobs"
-              className="rounded-2xl border border-white/10 bg-white/5 px-8 py-4 text-center text-lg font-semibold text-white backdrop-blur-xl transition-all duration-300 hover:border-yellow-300/30 hover:bg-white/10"
-            >
-              {t("home.browseJobs")}
-            </Link>
-          </div>
-
-          {/* PREMIUM STATS */}
-          <PremiumStats />
+          ))}
         </div>
       </section>
 
-      {/* FEATURES */}
-      <section className="rounded-[32px] border border-white/10 bg-[#0f1117] p-6 shadow-[0_0_40px_rgba(255,215,0,0.04)] sm:p-10">
-        <div className="mb-10 text-center">
-          <p className="mb-3 text-sm font-bold uppercase tracking-[4px] text-yellow-400">
-            {t("home.features.kicker")}
-          </p>
-
-          <h2 className="text-4xl font-extrabold text-white sm:text-5xl">
-            {t("home.features.title")}
-          </h2>
-
-          <p className="mt-4 text-lg text-gray-400">
-            {t("home.features.sub")}
-          </p>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          <FeatureCard
-            icon={<BadgeCheck size={26} />}
-            title={t("home.f1.title")}
-            description={t("home.f1.desc")}
-          />
-
-          <FeatureCard
-            icon={<ShieldCheck size={26} />}
-            title={t("home.f2.title")}
-            description={t("home.f2.desc")}
-          />
-
-          <FeatureCard
-            icon={<Star size={26} />}
-            title={t("home.f3.title")}
-            description={t("home.f3.desc")}
-          />
-
-          <FeatureCard
-            icon={<Bell size={26} />}
-            title={t("home.f4.title")}
-            description={t("home.f4.desc")}
-          />
-
-          <FeatureCard
-            icon={<Briefcase size={26} />}
-            title={t("home.f5.title")}
-            description={t("home.f5.desc")}
-          />
-
-          <FeatureCard
-            icon={<Users size={26} />}
-            title={t("home.f6.title")}
-            description={t("home.f6.desc")}
-          />
+      {/* TRUST: 3 asli kaaran */}
+      <section>
+        <h2 className="mb-4 text-2xl font-extrabold text-white sm:text-3xl">{t("home.trust.title")}</h2>
+        <div className="grid gap-3 md:grid-cols-3">
+          <TrustCard icon={<BadgeCheck size={24} />} title={t("home.t1.title")} desc={t("home.t1.desc")} />
+          <TrustCard icon={<KeyRound size={24} />} title={t("home.t2.title")} desc={t("home.t2.desc")} />
+          <TrustCard icon={<Star size={24} />} title={t("home.t3.title")} desc={t("home.t3.desc")} />
         </div>
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="rounded-[32px] border border-white/10 bg-[#0f1117] p-6 sm:p-10">
-        <div className="mb-12 text-center">
-          <p className="mb-3 text-sm font-bold uppercase tracking-[4px] text-yellow-400">
-            {t("home.how.kicker")}
-          </p>
-
-          <h2 className="text-4xl font-extrabold text-white sm:text-5xl">
-            {t("home.how.title")}
-          </h2>
-
-          <p className="mt-4 text-lg text-gray-400">
-            {t("home.how.sub")}
-          </p>
-        </div>
-
-        <div className="grid gap-8 lg:grid-cols-2">
-          {/* Worker Flow */}
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
-            <div className="mb-6 flex items-center gap-4">
-              <div className="rounded-2xl bg-yellow-400/15 p-4 text-yellow-300">
-                <Users size={30} />
-              </div>
-
-              <div>
-                <h3 className="text-3xl font-bold text-white">
-                  {t("home.workers.title")}
-                </h3>
-
-                <p className="text-gray-400">
-                  {t("home.workers.sub")}
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <StepCard
-                number="01"
-                title={t("home.w1.title")}
-                desc={t("home.w1.desc")}
-              />
-
-              <StepCard
-                number="02"
-                title={t("home.w2.title")}
-                desc={t("home.w2.desc")}
-              />
-
-              <StepCard
-                number="03"
-                title={t("home.w3.title")}
-                desc={t("home.w3.desc")}
-              />
-            </div>
-          </div>
-
-          {/* Owner Flow */}
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
-            <div className="mb-6 flex items-center gap-4">
-              <div className="rounded-2xl bg-yellow-400/15 p-4 text-yellow-300">
-                <Briefcase size={30} />
-              </div>
-
-              <div>
-                <h3 className="text-3xl font-bold text-white">
-                  {t("home.owners.title")}
-                </h3>
-
-                <p className="text-gray-400">
-                  {t("home.owners.sub")}
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <StepCard
-                number="01"
-                title={t("home.o1.title")}
-                desc={t("home.o1.desc")}
-              />
-
-              <StepCard
-                number="02"
-                title={t("home.o2.title")}
-                desc={t("home.o2.desc")}
-              />
-
-              <StepCard
-                number="03"
-                title={t("home.o3.title")}
-                desc={t("home.o3.desc")}
-              />
-            </div>
-          </div>
+      <section>
+        <h2 className="mb-4 text-2xl font-extrabold text-white sm:text-3xl">{t("home.how.title")}</h2>
+        <div className="grid gap-3 lg:grid-cols-2">
+          <FlowCard
+            title={t("home.workers.title")}
+            sub={t("home.workers.sub")}
+            steps={[
+              [t("home.w1.title"), t("home.w1.desc")],
+              [t("home.w2.title"), t("home.w2.desc")],
+              [t("home.w3.title"), t("home.w3.desc")],
+            ]}
+          />
+          <FlowCard
+            title={t("home.owners.title")}
+            sub={t("home.owners.sub")}
+            steps={[
+              [t("home.o1.title"), t("home.o1.desc")],
+              [t("home.o2.title"), t("home.o2.desc")],
+              [t("home.o3.title"), t("home.o3.desc")],
+            ]}
+          />
         </div>
       </section>
 
       {/* FOOTER */}
-      <footer className="rounded-[32px] border border-white/10 bg-[#0f1117] px-6 py-10 sm:px-10">
-        <div className="grid gap-10 md:grid-cols-4">
+      <footer className="border-t border-white/10 pt-8">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-4xl font-extrabold text-yellow-400">
-              KaamSetu
-            </h2>
-
-            <p className="mt-4 text-gray-400">
-              {t("home.footer.tagline")}
-            </p>
-
-            <p className="mt-2 text-gray-500">
-              {t("home.footer.sub")}
-            </p>
+            <div className="flex items-center gap-2">
+              <LogoMark size={28} />
+              <span className="text-xl font-extrabold text-white">
+                Kaam<span className="text-yellow-400">Setu</span>
+              </span>
+            </div>
+            <p className="mt-3 text-zinc-400">{t("home.footer.tagline")}</p>
+            <p className="mt-1 text-sm text-zinc-500">{t("home.footer.sub")}</p>
           </div>
 
-          <div>
-            <h3 className="mb-4 text-xl font-bold text-white">
-              {t("home.footer.platform")}
-            </h3>
-
-            <ul className="space-y-3 text-gray-400">
-              <li>{t("home.footer.findJobs")}</li>
-              <li>{t("home.footer.hireWorkers")}</li>
-              <li>{t("home.footer.workerDashboard")}</li>
-              <li>{t("home.footer.ownerDashboard")}</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-4 text-xl font-bold text-white">
-              {t("home.footer.features")}
-            </h3>
-
-            <ul className="space-y-3 text-gray-400">
-              <li>{t("home.footer.aadhaar")}</li>
-              <li>{t("home.f2.title")}</li>
-              <li>{t("home.f6.title")}</li>
-              <li>{t("home.f4.title")}</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-4 text-xl font-bold text-white">
-              {t("home.footer.legal")}
-            </h3>
-
-            <ul className="space-y-3 text-gray-400">
-              <li>{t("home.footer.privacy")}</li>
-              <li>{t("home.footer.terms")}</li>
-              <li>{t("home.footer.support")}</li>
-            </ul>
-          </div>
+          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-zinc-400">
+            <Link href="/jobs" className="hover:text-white">{t("home.footer.findJobs")}</Link>
+            <Link href="/signup?role=OWNER" className="hover:text-white">{t("home.footer.hireWorkers")}</Link>
+            <Link href="/login" className="hover:text-white">{t("auth.login")}</Link>
+          </nav>
         </div>
 
-        <div className="mt-10 border-t border-white/10 pt-6 text-center text-gray-500">
-          {t("home.footer.copyright")}
-        </div>
+        <p className="mt-8 text-center text-sm text-zinc-500">{t("home.footer.copyright")}</p>
       </footer>
     </div>
   );
 }
 
-/* FEATURE CARD */
-function FeatureCard({
-  icon,
-  title,
-  description,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-}) {
+function TrustCard({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
-    <div className="group rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:border-yellow-300/30 hover:shadow-[0_0_40px_rgba(255,215,0,0.08)]">
-      <div className="mb-5 inline-flex rounded-2xl bg-yellow-400/10 p-4 text-yellow-300 ring-1 ring-yellow-300/20">
-        {icon}
-      </div>
-
-      <h3 className="text-2xl font-bold text-white">{title}</h3>
-
-      <p className="mt-3 leading-relaxed text-gray-400">
-        {description}
-      </p>
+    <div className="rounded-2xl border border-white/10 bg-[#141418] p-5">
+      <div className="mb-3 inline-flex rounded-xl bg-white/5 p-2.5 text-yellow-400">{icon}</div>
+      <h3 className="text-lg font-bold text-white">{title}</h3>
+      <p className="mt-1 leading-relaxed text-zinc-400">{desc}</p>
     </div>
   );
 }
 
-/* STEP CARD */
-function StepCard({
-  number,
-  title,
-  desc,
-}: {
-  number: string;
-  title: string;
-  desc: string;
-}) {
+function FlowCard({ title, sub, steps }: { title: string; sub: string; steps: [string, string][] }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 p-5 transition-all duration-300 hover:border-yellow-300/20 hover:bg-white/10">
-      <div className="flex items-start gap-4">
-        <div className="text-3xl font-black text-yellow-400">
-          {number}
-        </div>
-
-        <div>
-          <h4 className="text-2xl font-bold text-white">
-            {title}
-          </h4>
-
-          <p className="mt-2 text-gray-400">{desc}</p>
-        </div>
-      </div>
+    <div className="rounded-2xl border border-white/10 bg-[#141418] p-5 sm:p-6">
+      <h3 className="text-xl font-extrabold text-white">{title}</h3>
+      <p className="text-zinc-400">{sub}</p>
+      <ol className="mt-5 space-y-4">
+        {steps.map(([stepTitle, stepDesc], i) => (
+          <li key={stepTitle} className="flex gap-4">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 text-sm font-bold text-white">
+              {i + 1}
+            </span>
+            <div>
+              <p className="font-bold text-white">{stepTitle}</p>
+              <p className="text-zinc-400">{stepDesc}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

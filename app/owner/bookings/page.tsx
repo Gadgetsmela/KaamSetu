@@ -75,11 +75,11 @@ export default function OwnerBookingsPage() {
       {message && <p className="mb-4 rounded-xl bg-red-500/10 p-3 font-bold text-red-300">{message}</p>}
 
       {bookings.length === 0 ? (
-        <p className="rounded-2xl border border-yellow-500/30 bg-zinc-900 p-5">{t("wb.none")}</p>
+        <p className="rounded-2xl border border-white/10 bg-zinc-900 p-5">{t("wb.none")}</p>
       ) : (
         <div className="space-y-4">
           {bookings.map((booking) => (
-            <div key={booking.id} className="rounded-2xl border border-yellow-500/30 bg-zinc-900 p-5">
+            <div key={booking.id} className="rounded-2xl border border-white/10 bg-zinc-900 p-5">
               <p className="text-sm text-zinc-400">{booking.job?.title}</p>
 
               <Link href={`/owner/workers/${booking.workerId}`} className="text-xl font-semibold underline">

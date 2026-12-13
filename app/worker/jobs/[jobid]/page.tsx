@@ -180,7 +180,7 @@ export default function WorkerJobDetailPage() {
         )}
 
         {message && !applied && (
-          <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4 font-bold text-yellow-300">
+          <div className="rounded-xl border border-white/10 bg-yellow-500/10 p-4 font-bold text-yellow-300">
             {message}
           </div>
         )}

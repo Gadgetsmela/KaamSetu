@@ -340,7 +340,7 @@ export default function WorkerProfilePage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 rounded-3xl border border-yellow-500/30 bg-black/80 p-5 text-white">
+    <div className="mx-auto max-w-3xl space-y-5 rounded-3xl border border-white/10 bg-black/80 p-5 text-white">
       <h2 className="text-3xl font-black text-yellow-300">{t("wp.title")}</h2>
 
       <div className="mb-6 flex justify-center">
@@ -348,7 +348,7 @@ export default function WorkerProfilePage() {
           <img
             src={form.profilePhotoUrl || "/default-user.png"}
             alt="Profile"
-            className="h-36 w-36 rounded-full border-4 border-yellow-400 object-cover shadow-[0_0_40px_rgba(250,204,21,0.7)]"
+            className="h-36 w-36 rounded-full border-4 border-yellow-400 object-cover"
           />
 
           <SmartTrustCard
@@ -382,7 +382,7 @@ export default function WorkerProfilePage() {
         <div className="h-3 w-full overflow-hidden rounded-full bg-white/10">
           <div
             style={{ width: `${completion}%` }}
-            className="h-full rounded-full bg-gradient-to-r from-yellow-300 to-yellow-500 shadow-[0_0_20px_rgba(250,204,21,0.8)] transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-yellow-300 to-yellow-500 transition-all duration-500"
           />
         </div>
       </div>
@@ -443,7 +443,7 @@ export default function WorkerProfilePage() {
         ))}
       </select>
 
-      <div className="rounded-2xl border border-yellow-500/30 bg-white/5 p-4">
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
         <p className="mb-3 font-bold text-yellow-300">{t("wp.selectSkills")}</p>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -454,7 +454,7 @@ export default function WorkerProfilePage() {
               onClick={() => toggleSkill(skill)}
               className={`rounded-xl p-3 font-bold ${
                 form.skills.includes(skill)
-                  ? "bg-yellow-400 text-black shadow-[0_0_20px_rgba(250,204,21,0.8)]"
+                  ? "bg-yellow-400 text-black"
                   : "bg-white/10 text-white"
               }`}
             >

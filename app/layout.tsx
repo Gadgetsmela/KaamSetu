@@ -1,4 +1,6 @@
 import "./globals.css";
+import { Mukta } from "next/font/google";
+import Logo from "@/components/Logo";
 import Link from "next/link";
 import { getLang } from "@/lib/i18n/server";
 import { getMessages } from "@/lib/i18n/messages";
@@ -7,9 +9,17 @@ import { LanguageProvider } from "@/components/LanguageProvider";
 import LanguageSelector from "@/components/LanguageSelector";
 import { getUser } from "@/lib/getUser";
 
+// Mukta: Hindi (Devanagari) aur English dono saaf aur sundar dikhte hain
+const mukta = Mukta({
+  subsets: ["latin", "devanagari"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
 export const metadata = {
-  title: "KaamSetu",
-  description: "Trusted Local Hiring Platform",
+  title: "KaamSetu — हर हाथ को काम",
+  description: "Verified local workers, OTP-confirmed bookings. Now in Aurangabad, Bihar.",
 };
 
 export default async function RootLayout({
@@ -25,40 +35,37 @@ export default async function RootLayout({
   const user = await getUser();
 
   return (
-    <html lang={lang} dir={langDir(lang)}>
-      <body className="min-h-screen bg-[#050507] text-white">
+    <html lang={lang} dir={langDir(lang)} className={mukta.variable}>
+      <body className="min-h-screen bg-[#0a0a0c] text-white">
         <LanguageProvider initialLang={lang}>
-          {/* PREMIUM NAVBAR */}
-          <header className="sticky top-0 z-50 border-b border-white/10 bg-black/70 backdrop-blur-2xl">
+          {/* NAVBAR */}
+          <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0a0a0c]/85 backdrop-blur-xl">
             <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
 
               {/* Logo */}
-              <Link
-                href="/"
-                className="text-3xl font-extrabold tracking-tight text-yellow-300 drop-shadow-[0_0_15px_rgba(250,204,21,0.35)]"
-              >
-                KaamSetu
+              <Link href="/" aria-label="KaamSetu home">
+                <Logo />
               </Link>
 
               {/* Desktop Nav */}
               <nav className="hidden items-center gap-3 md:flex">
                 <Link
                   href="/jobs"
-                  className="rounded-full px-4 py-2 text-sm font-semibold text-white/80 transition hover:bg-yellow-400/10 hover:text-yellow-300"
+                  className="rounded-full px-4 py-2 text-sm font-semibold text-white/75 transition hover:bg-white/5 hover:text-white"
                 >
                   {t.jobs}
                 </Link>
 
                 <Link
                   href="/worker/dashboard"
-                  className="rounded-full px-4 py-2 text-sm font-semibold text-white/80 transition hover:bg-yellow-400/10 hover:text-yellow-300"
+                  className="rounded-full px-4 py-2 text-sm font-semibold text-white/75 transition hover:bg-white/5 hover:text-white"
                 >
                   {t.worker}
                 </Link>
 
                 <Link
                   href="/owner/dashboard"
-                  className="rounded-full px-4 py-2 text-sm font-semibold text-white/80 transition hover:bg-yellow-400/10 hover:text-yellow-300"
+                  className="rounded-full px-4 py-2 text-sm font-semibold text-white/75 transition hover:bg-white/5 hover:text-white"
                 >
                   {t.owner}
                 </Link>
@@ -72,7 +79,7 @@ export default async function RootLayout({
                     <Link
                       href="/notifications"
                       aria-label={t.notifications}
-                      className="relative rounded-full border border-white/10 bg-white/10 px-4 py-2 text-yellow-300 transition hover:border-yellow-400/40 hover:bg-yellow-400/10"
+                      className="relative rounded-full border border-white/10 px-3 py-2 transition hover:bg-white/5"
                     >
                       🔔
                     </Link>
@@ -80,7 +87,7 @@ export default async function RootLayout({
                     {/* Profile */}
                     <Link
                       href="/profile"
-                      className="flex items-center gap-2 rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 font-semibold text-yellow-300 transition hover:bg-yellow-400/20"
+                      className="flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 font-semibold text-white transition hover:bg-white/5"
                     >
                       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-yellow-400 text-sm font-bold text-black">
                         {(user.name || "K").charAt(0).toUpperCase()}
@@ -92,7 +99,7 @@ export default async function RootLayout({
                     {/* Logout */}
                     <Link
                       href="/api/auth/logout"
-                      className="rounded-full bg-yellow-400 px-5 py-2 font-bold text-black shadow-lg shadow-yellow-400/20 transition hover:scale-105"
+                      className="rounded-full px-4 py-2 text-sm font-semibold text-white/60 transition hover:text-white"
                     >
                       {t.logout}
                     </Link>
@@ -102,13 +109,13 @@ export default async function RootLayout({
                     {/* Logged-out: login aur naya account */}
                     <Link
                       href="/login"
-                      className="rounded-full border border-yellow-400/40 px-5 py-2 font-semibold text-yellow-300 transition hover:bg-yellow-400/10"
+                      className="rounded-full border border-white/15 px-5 py-2 font-semibold text-white transition hover:bg-white/5"
                     >
                       {t.login}
                     </Link>
                     <Link
                       href="/signup"
-                      className="rounded-full bg-yellow-400 px-5 py-2 font-bold text-black shadow-lg shadow-yellow-400/20 transition hover:scale-105"
+                      className="rounded-full bg-yellow-400 px-5 py-2 font-bold text-black transition hover:bg-yellow-300"
                     >
                       {t.signup}
                     </Link>

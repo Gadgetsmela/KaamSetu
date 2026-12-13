@@ -105,7 +105,7 @@ export default function WorkerBookingsPage() {
 
             {/* OTP: sirf confirmed booking par, jab tak kaam shuru nahi hua */}
             {booking.status === "CONFIRMED" && !booking.otpVerified && (
-              <div className="space-y-2 rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-3">
+              <div className="space-y-2 rounded-xl border border-white/10 bg-yellow-500/10 p-3">
                 <p className="font-bold text-yellow-300">{t("wb.otpHint")}</p>
                 <div className="flex gap-2">
                   <input
