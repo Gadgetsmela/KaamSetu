@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 
 export default function WorkerJobDetailPage() {
@@ -13,6 +14,15 @@ export default function WorkerJobDetailPage() {
   const [message, setMessage] = useState("");
   const [pageLoading, setPageLoading] = useState(true);
   const [applying, setApplying] = useState(false);
+  // Kaun dekh raha hai: undefined = pata kar rahe, null = login nahi
+  const [viewerRole, setViewerRole] = useState<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    fetch("/api/user", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => setViewerRole(d.success ? d.data.role : null))
+      .catch(() => setViewerRole(null));
+  }, []);
 
   useEffect(() => {
     async function fetchJob() {
@@ -108,14 +118,43 @@ export default function WorkerJobDetailPage() {
           Urgency: {job.urgency}
         </p>
 
-        <button
-          type="button"
-          onClick={applyJob}
-          disabled={applying}
-          className="btn-primary disabled:opacity-60"
-        >
-          {applying ? "Applying..." : "Apply Now"}
-        </button>
+        {/* Sirf Worker ko Apply button; baaki ko saaf batayein kya karna hai */}
+        {viewerRole === "WORKER" && (
+          <button
+            type="button"
+            onClick={applyJob}
+            disabled={applying}
+            className="btn-primary disabled:opacity-60"
+          >
+            {applying ? "Applying..." : "Apply Now"}
+          </button>
+        )}
+
+        {viewerRole === null && (
+          <Link
+            href={`/login?next=${encodeURIComponent(`/worker/jobs/${jobId}`)}`}
+            className="btn-primary block text-center"
+          >
+            Apply karne ke liye login karein
+          </Link>
+        )}
+
+        {(viewerRole === "OWNER" || viewerRole === "ADMIN") && (
+          <div className="rounded-xl border border-white/20 bg-white/5 p-4 text-white">
+            <p className="font-bold">
+              Aap {viewerRole === "OWNER" ? "Owner" : "Admin"} account se login hain.
+            </p>
+            <p className="mt-1 text-sm text-white/80">
+              Job par apply sirf Worker account se ho sakta hai.
+            </p>
+            <a
+              href="/api/auth/logout"
+              className="mt-3 inline-block rounded-full bg-yellow-400 px-4 py-2 text-sm font-bold text-black"
+            >
+              Logout karke Worker se login karein
+            </a>
+          </div>
+        )}
 
         {message && (
           <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4 font-bold text-yellow-300">
