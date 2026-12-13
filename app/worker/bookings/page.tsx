@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
+import EmptyState from "@/components/EmptyState";
+import BookingSteps from "@/components/BookingSteps";
 
 type Booking = {
   id: string;
@@ -83,7 +85,7 @@ export default function WorkerBookingsPage() {
       <h1 className="text-3xl font-extrabold text-white">{t("wb.title")}</h1>
 
       {bookings.length === 0 ? (
-        <div className="card font-bold text-white">{t("wb.none")}</div>
+        <EmptyState icon="📅" text={t("wb.none")} actionHref="/jobs" actionLabel={t("home.footer.findJobs")} />
       ) : (
         bookings.map((booking) => (
           <div key={booking.id} className="card space-y-3">
@@ -102,6 +104,8 @@ export default function WorkerBookingsPage() {
             <span className="badge">
               {bookingStatusKeys[booking.status] ? t(bookingStatusKeys[booking.status]) : booking.status}
             </span>
+
+            <BookingSteps status={booking.status} />
 
             {/* OTP: sirf confirmed booking par, jab tak kaam shuru nahi hua */}
             {booking.status === "CONFIRMED" && !booking.otpVerified && (

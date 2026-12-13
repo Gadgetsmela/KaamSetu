@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import { useLanguage } from "@/components/LanguageProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
+import EmptyState from "@/components/EmptyState";
+import BookingSteps from "@/components/BookingSteps";
 
 type Booking = {
   id: string;
@@ -75,7 +77,7 @@ export default function OwnerBookingsPage() {
       {message && <p className="mb-4 rounded-xl bg-red-500/10 p-3 font-bold text-red-300">{message}</p>}
 
       {bookings.length === 0 ? (
-        <p className="rounded-2xl border border-white/10 bg-zinc-900 p-5">{t("wb.none")}</p>
+        <EmptyState icon="📅" text={t("wb.none")} actionHref="/owner/jobs/new" actionLabel={t("od.firstJob")} />
       ) : (
         <div className="space-y-4">
           {bookings.map((booking) => (
@@ -94,6 +96,8 @@ export default function OwnerBookingsPage() {
                 {t("trust.status")}:{" "}
                 {bookingStatusKeys[booking.status] ? t(bookingStatusKeys[booking.status]) : booking.status}
               </p>
+
+              <BookingSteps status={booking.status} />
 
               {/* OTP sirf tab tak, jab tak worker ne kaam shuru nahi kiya */}
               {booking.status === "CONFIRMED" && !booking.otpVerified && booking.otp && (

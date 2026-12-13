@@ -130,6 +130,12 @@ export const en = {
   "wb.started": "Work has started ✅",
   "wp.aadhaarPrivacy": "We save only the last 4 digits of your Aadhaar. Photos are private, seen only by the KaamSetu verification team, and deleted once verification is done.",
   "wp.aadhaarUploaded": "Uploaded privately",
+  "jobDetail.share": "Share on WhatsApp",
+  "jobDetail.shareText": "Work available: {title}\n📍 {place}\n💰 ₹{min} - ₹{max}\nApply on KaamSetu: {link}",
+  "wp.stepOf": "Step {step} of {total}",
+  "wp.s1": "You and your area",
+  "wp.s2": "Your work and wage",
+  "wp.s3": "Aadhaar (for the verified badge)",
 } satisfies Record<string, string>;
 
 export const hi: Partial<Record<keyof typeof en, string>> = {
@@ -262,6 +268,12 @@ export const hi: Partial<Record<keyof typeof en, string>> = {
   "wb.started": "काम शुरू हो गया ✅",
   "wp.aadhaarPrivacy": "हम आपके आधार के सिर्फ़ आखिरी 4 अंक सेव करते हैं। फ़ोटो निजी रहती हैं, सिर्फ़ कामसेतु की वेरिफिकेशन टीम देखती है, और जाँच होते ही डिलीट हो जाती हैं।",
   "wp.aadhaarUploaded": "निजी तरीके से अपलोड हो गई",
+  "jobDetail.share": "WhatsApp पर भेजें",
+  "jobDetail.shareText": "काम उपलब्ध: {title}\n📍 {place}\n💰 ₹{min} - ₹{max}\nKaamSetu पर आवेदन करें: {link}",
+  "wp.stepOf": "{total} में से स्टेप {step}",
+  "wp.s1": "आप और आपका इलाका",
+  "wp.s2": "आपका काम और मज़दूरी",
+  "wp.s3": "आधार (वेरिफ़ाइड बैज के लिए)",
 };
 
 // Bangla (bn). Native speaker se ek baar zaroor check karwayein.
@@ -395,6 +407,12 @@ export const bn: Partial<Record<keyof typeof en, string>> = {
   "wb.started": "কাজ শুরু হয়েছে ✅",
   "wp.aadhaarPrivacy": "আমরা আপনার আধারের শুধু শেষ ৪টি সংখ্যা রাখি। ছবিগুলো গোপন থাকে, শুধু KaamSetu-র যাচাই দল দেখে, আর যাচাই শেষ হলে মুছে ফেলা হয়।",
   "wp.aadhaarUploaded": "গোপনে আপলোড হয়েছে",
+  "jobDetail.share": "WhatsApp-এ পাঠান",
+  "jobDetail.shareText": "কাজ আছে: {title}\n📍 {place}\n💰 ₹{min} - ₹{max}\nKaamSetu-তে আবেদন করুন: {link}",
+  "wp.stepOf": "{total}-এর মধ্যে ধাপ {step}",
+  "wp.s1": "আপনি আর আপনার এলাকা",
+  "wp.s2": "আপনার কাজ আর মজুরি",
+  "wp.s3": "আধার (যাচাই ব্যাজের জন্য)",
 };
 
 // Urdu (ur). Native speaker se ek baar zaroor check karwayein.
@@ -528,4 +546,10 @@ export const ur: Partial<Record<keyof typeof en, string>> = {
   "wb.started": "کام شروع ہو گیا ✅",
   "wp.aadhaarPrivacy": "ہم آپ کے آدھار کے صرف آخری 4 ہندسے رکھتے ہیں۔ تصویریں پرائیویٹ رہتی ہیں، صرف KaamSetu کی تصدیقی ٹیم دیکھتی ہے، اور تصدیق کے بعد مٹا دی جاتی ہیں۔",
   "wp.aadhaarUploaded": "پرائیویٹ طور پر اپ لوڈ ہو گیا",
+  "jobDetail.share": "WhatsApp پر بھیجیں",
+  "jobDetail.shareText": "کام دستیاب: {title}\n📍 {place}\n💰 ₹{min} - ₹{max}\nKaamSetu پر درخواست دیں: {link}",
+  "wp.stepOf": "{total} میں سے قدم {step}",
+  "wp.s1": "آپ اور آپ کا علاقہ",
+  "wp.s2": "آپ کا کام اور مزدوری",
+  "wp.s3": "آدھار (تصدیقی بیج کے لیے)",
 };

@@ -163,6 +163,8 @@ export default async function HomePage() {
             <Link href="/jobs" className="hover:text-white">{t("home.footer.findJobs")}</Link>
             <Link href="/signup?role=OWNER" className="hover:text-white">{t("home.footer.hireWorkers")}</Link>
             <Link href="/login" className="hover:text-white">{t("auth.login")}</Link>
+            <Link href="/privacy" className="hover:text-white">{t("home.footer.privacy")}</Link>
+            <Link href="/terms" className="hover:text-white">{t("home.footer.terms")}</Link>
           </nav>
         </div>
 

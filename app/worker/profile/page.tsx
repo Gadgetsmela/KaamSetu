@@ -289,20 +289,52 @@ export default function WorkerProfilePage() {
     }
   };
 
+  // Form 3 chhote steps me: 1) naam, photo, jagah  2) kaam aur mazdoori  3) Aadhaar
+  const [step, setStep] = useState(1);
+  const TOTAL_STEPS = 3;
+
+  const stepError = (s: number): string | null => {
+    if (s === 1) {
+      if (!form.profilePhotoUrl) return t("wp.req.photo");
+      if (!form.name.trim()) return t("wp.req.name");
+      if (!form.phone.trim()) return t("wp.req.phone");
+      if (!form.state) return t("wp.req.state");
+      if (!form.district.trim()) return t("wp.req.district");
+      if (!form.village.trim()) return t("wp.req.village");
+      if (!form.location) return t("wp.req.range");
+    }
+    if (s === 2) {
+      if (form.skills.length === 0) return t("wp.req.skill");
+      if (!form.experienceYears) return t("wp.req.experience");
+      if (!form.expectedWage) return t("wp.req.budget");
+      if (!form.availability) return t("wp.req.availability");
+    }
+    return null;
+  };
+
+  const goToStep = (next: number) => {
+    setStep(next);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const goNext = () => {
+    const error = stepError(step);
+    if (error) return setMessage(error);
+    setMessage("");
+    goToStep(Math.min(step + 1, TOTAL_STEPS));
+  };
+
   const submit = async () => {
     if (saving || uploading) return;
 
-    if (!form.name.trim()) return setMessage(t("wp.req.name"));
-    if (!form.phone.trim()) return setMessage(t("wp.req.phone"));
-    if (!form.state) return setMessage(t("wp.req.state"));
-    if (!form.district.trim()) return setMessage(t("wp.req.district"));
-    if (!form.village.trim()) return setMessage(t("wp.req.village"));
-    if (!form.location) return setMessage(t("wp.req.range"));
-    if (form.skills.length === 0) return setMessage(t("wp.req.skill"));
-    if (!form.experienceYears) return setMessage(t("wp.req.experience"));
-    if (!form.expectedWage) return setMessage(t("wp.req.budget"));
-    if (!form.availability) return setMessage(t("wp.req.availability"));
-    if (!form.profilePhotoUrl) return setMessage(t("wp.req.photo"));
+    // Pichhle steps me kuch chhoot gaya ho to wahin le jaayein
+    for (const s of [1, 2]) {
+      const error = stepError(s);
+      if (error) {
+        goToStep(s);
+        return setMessage(error);
+      }
+    }
 
     const payload = {
       ...form,
@@ -389,6 +421,21 @@ export default function WorkerProfilePage() {
 
       <VerifiedBadge status={form.idVerificationStatus || "PENDING"} />
 
+      {/* Step bataane wali patti */}
+      <div>
+        <p className="mb-2 text-sm font-semibold text-zinc-400">
+          {t("wp.stepOf", { step, total: TOTAL_STEPS })} · {t(step === 1 ? "wp.s1" : step === 2 ? "wp.s2" : "wp.s3")}
+        </p>
+        <div className="flex gap-2">
+          {[1, 2, 3].map((n) => (
+            <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= step ? "bg-yellow-400" : "bg-white/15"}`} />
+          ))}
+        </div>
+      </div>
+
+      {step === 1 && (
+        <>
+
       <input
         className="w-full rounded-xl bg-white/10 p-4"
         placeholder={t("auth.fullName")}
@@ -443,6 +490,11 @@ export default function WorkerProfilePage() {
         ))}
       </select>
 
+        </>
+      )}
+
+      {step === 2 && (
+        <>
       <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
         <p className="mb-3 font-bold text-yellow-300">{t("wp.selectSkills")}</p>
 
@@ -541,6 +593,11 @@ export default function WorkerProfilePage() {
         onChange={(e) => updateForm("bio", e.target.value)}
       />
 
+        </>
+      )}
+
+      {step === 3 && (
+        <>
       <input
         className="w-full rounded-xl bg-white/10 p-4"
         placeholder={t("wp.aadhaar")}
@@ -587,14 +644,41 @@ export default function WorkerProfilePage() {
         }
       />
 
-      <button
-        type="button"
-        onClick={submit}
-        disabled={saving || uploading}
-        className="w-full rounded-2xl bg-yellow-400 py-4 font-black text-black disabled:opacity-50"
-      >
-        {uploading ? t("wp.uploadingShort") : saving ? t("wp.savingShort") : t("wp.save")}
-      </button>
+        </>
+      )}
+
+      {/* Aage / Peeche / Save */}
+      <div className="flex gap-3">
+        {step > 1 && (
+          <button
+            type="button"
+            onClick={() => goToStep(step - 1)}
+            className="rounded-2xl border border-white/20 px-6 py-4 font-bold text-white"
+          >
+            {t("pj.back")}
+          </button>
+        )}
+
+        {step < TOTAL_STEPS ? (
+          <button
+            type="button"
+            onClick={goNext}
+            disabled={uploading}
+            className="flex-1 rounded-2xl bg-yellow-400 py-4 font-black text-black disabled:opacity-50"
+          >
+            {uploading ? t("wp.uploadingShort") : t("pj.next")}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={submit}
+            disabled={saving || uploading}
+            className="flex-1 rounded-2xl bg-yellow-400 py-4 font-black text-black disabled:opacity-50"
+          >
+            {uploading ? t("wp.uploadingShort") : saving ? t("wp.savingShort") : t("wp.save")}
+          </button>
+        )}
+      </div>
 
       {message && (
         <p className="rounded-xl bg-white/10 p-3 text-yellow-200">{message}</p>

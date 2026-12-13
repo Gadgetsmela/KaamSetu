@@ -9,24 +9,14 @@ export function LogoMark({ size = 32 }: { size?: number }) {
       aria-hidden="true"
       className="shrink-0"
     >
-      <rect width="32" height="32" rx="8" fill="#facc15" />
-      {/* Pul ka mehraab (arch) */}
-      <path
-        d="M5 21 Q16 7 27 21"
-        fill="none"
-        stroke="#0a0a0a"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      {/* Pul ki sadak */}
-      <path d="M4 21 H28" stroke="#0a0a0a" strokeWidth="2.6" strokeLinecap="round" />
-      {/* Khambe */}
-      <path
-        d="M10.5 15.2 V21 M16 12.5 V21 M21.5 15.2 V21"
-        stroke="#0a0a0a"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
+      <rect width="32" height="32" rx="7" fill="#facc15" />
+      {/* Pul: mehraab (arch), sadak, taar aur do khambe */}
+      <g transform="translate(0 -2.6)" stroke="#0a0a0a" strokeLinecap="round" fill="none">
+        <path d="M5 20 Q16 6 27 20" strokeWidth="2.6" />
+        <path d="M3.5 20 H28.5" strokeWidth="2.6" />
+        <path d="M10.5 15.8 V20 M16 14.2 V20 M21.5 15.8 V20" strokeWidth="1.7" />
+        <path d="M8 21 V25.5 M24 21 V25.5" strokeWidth="2.6" />
+      </g>
     </svg>
   );
 }

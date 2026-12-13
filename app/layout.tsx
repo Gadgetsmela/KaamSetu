@@ -1,6 +1,7 @@
 import "./globals.css";
 import { Mukta } from "next/font/google";
 import Logo from "@/components/Logo";
+import BottomNav from "@/components/BottomNav";
 import Link from "next/link";
 import { getLang } from "@/lib/i18n/server";
 import { getMessages } from "@/lib/i18n/messages";
@@ -128,17 +129,17 @@ export default async function RootLayout({
                 <LanguageSelector />
                 {user ? (
                   <Link
-                    href={user.role === "OWNER" ? "/owner/dashboard" : user.role === "ADMIN" ? "/admin/dashboard" : "/worker/dashboard"}
-                    className="rounded-full bg-yellow-400 px-4 py-2 text-sm font-bold text-black"
+                    href="/api/auth/logout"
+                    className="rounded-full px-3 py-2 text-sm font-semibold text-white/60"
                   >
-                    {t.menu}
+                    {t.logout}
                   </Link>
                 ) : (
                   <Link
-                    href="/login"
+                    href="/signup"
                     className="rounded-full bg-yellow-400 px-4 py-2 text-sm font-bold text-black"
                   >
-                    {t.login}
+                    {t.signup}
                   </Link>
                 )}
               </div>
@@ -146,9 +147,12 @@ export default async function RootLayout({
           </header>
 
           {/* PAGE CONTENT */}
-          <main className="mx-auto max-w-7xl p-4">
+          {/* Mobile par neeche navigation ke liye jagah chhodein */}
+          <main className="mx-auto max-w-7xl p-4 pb-28 md:pb-4">
             {children}
           </main>
+
+          <BottomNav role={user?.role ?? null} />
         </LanguageProvider>
       </body>
     </html>

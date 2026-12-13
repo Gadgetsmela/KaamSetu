@@ -153,9 +153,22 @@ export default function SignupClient() {
           </button>
         </form>
 
+        {/* Account banane ka matlab: Terms aur Privacy Policy se sehmati */}
+        <p className="mt-4 text-center text-xs text-gray-500">
+          {t("auth.agreeBefore")}{" "}
+          <Link href="/terms" className="font-semibold text-yellow-400 underline">
+            {t("home.footer.terms")}
+          </Link>{" "}
+          {t("auth.agreeAnd")}{" "}
+          <Link href="/privacy" className="font-semibold text-yellow-400 underline">
+            {t("home.footer.privacy")}
+          </Link>
+          {t("auth.agreeAfter")}
+        </p>
+
         <p className="mt-4 text-center text-sm text-gray-500">
           {t("auth.haveAccount")}{" "}
-          <Link href="/login" className="font-semibold text-black underline">
+          <Link href="/login" className="font-semibold text-yellow-400 underline">
             {t("auth.login")}
           </Link>
         </p>
