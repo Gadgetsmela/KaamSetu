@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionFromRequest } from "@/lib/auth/session";
 import { fail, ok } from "@/lib/utils/response";
+import { updateApplicationStatus } from "@/lib/applications";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ applicationId: string }> }) {
   const session = await getSessionFromRequest(request);
@@ -14,44 +15,39 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   });
 
   if (!application) return fail("Not found", 404);
-  if (session.role === "WORKER" && application.workerId !== session.userId) return fail("Forbidden", 403);
+
+  // Sirf wahi worker, us job ka owner, ya admin dekh sake.
+  // Pehle koi bhi owner kisi bhi application ko dekh sakta tha.
+  const isWorker = application.workerId === session.userId;
+  const isJobOwner = application.job.ownerId === session.userId;
+  if (!isWorker && !isJobOwner && session.role !== "ADMIN") return fail("Forbidden", 403);
+
   return ok(application);
 }
+
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ applicationId: string }> }
 ) {
   const session = await getSessionFromRequest(request);
   if (!session) return fail("Unauthorized", 401);
-
-  if (session.role !== "OWNER") {
-    return fail("Only owner can update application status", 403);
-  }
+  if (session.role !== "OWNER") return fail("Only owner can update application status", 403);
 
   const { applicationId } = await params;
-  const body = await request.json();
 
-  const status = body.status;
-
-  if (!["PENDING", "ACCEPTED", "REJECTED"].includes(status)) {
-    return fail("Invalid status", 400);
+  let body: { status?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return fail("Invalid request body");
   }
 
-  const application = await prisma.jobApplication.findUnique({
-    where: { id: applicationId },
-    include: { job: true },
+  const result = await updateApplicationStatus({
+    ownerId: session.userId,
+    applicationId,
+    status: body.status,
   });
 
-  if (!application) return fail("Application not found", 404);
-
-  if (application.job.ownerId !== session.userId) {
-    return fail("Forbidden", 403);
-  }
-
-  const updated = await prisma.jobApplication.update({
-    where: { id: applicationId },
-    data: { status },
-  });
-
-  return ok(updated);
+  if (!result.ok) return fail(result.message, result.status);
+  return ok(result.data);
 }

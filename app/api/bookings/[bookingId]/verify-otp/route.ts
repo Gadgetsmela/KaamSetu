@@ -39,7 +39,7 @@ export async function POST(
       where: { id: bookingId },
       include: {
         job: true,
-        worker: true,
+        worker: { select: { id: true, name: true } },
       },
     });
 
@@ -50,10 +50,12 @@ export async function POST(
       );
     }
 
+    // OTP owner ke paas hota hai; worker kaam par pahunch kar owner se OTP
+    // leta hai aur yahan enter karta hai. Isliye sirf worker verify karega.
+    // (Pehle worker ko OTP khud dikhta tha aur wo khud hi verify kar sakta tha.)
     const isWorker = booking.workerId === user.userId;
-    const isOwner = booking.job.ownerId === user.userId;
 
-    if (!isWorker && !isOwner) {
+    if (!isWorker) {
       return NextResponse.json(
         { success: false, message: "You are not allowed to verify this OTP" },
         { status: 403 }
@@ -74,18 +76,22 @@ export async function POST(
       );
     }
 
-    if (booking.otpCode !== otpCode) {
+    // Schema me field ka naam `otp` hai (pehle code `otpCode` padhta tha,
+    // jo exist nahi karta, isliye OTP kabhi match hi nahi hota tha).
+    if (!booking.otp || booking.otp !== otpCode) {
       return NextResponse.json(
         { success: false, message: "Invalid OTP" },
         { status: 400 }
       );
     }
 
+    const now = new Date();
     const updatedBooking = await prisma.booking.update({
       where: { id: bookingId },
       data: {
         otpVerified: true,
-        otpStartedAt: new Date(),
+        otpVerifiedAt: now,
+        startedAt: now,
         status: "IN_PROGRESS",
       },
     });

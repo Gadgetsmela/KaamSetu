@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/components/LanguageProvider";
 import {
   CheckCircle2,
   ShieldCheck,
@@ -22,6 +25,7 @@ export default function SmartTrustCard({
   experienceYears = 0,
   profileStrength = 0,
 }: SmartTrustCardProps) {
+  const { t } = useLanguage();
   const safeTrustScore = Math.min(Math.max(trustScore, 0), 100);
   const safeProfileStrength = Math.min(Math.max(profileStrength, 0), 100);
 
@@ -33,10 +37,10 @@ export default function SmartTrustCard({
 
   const trustLevel =
     safeTrustScore >= 80
-      ? "High Trust"
+      ? t("trust.high")
       : safeTrustScore >= 50
-      ? "Medium Trust"
-      : "Low Trust";
+      ? t("trust.medium")
+      : t("trust.low");
 
   const trustColorClass =
     safeTrustScore >= 80
@@ -47,17 +51,17 @@ export default function SmartTrustCard({
 
   const strengthText =
     safeProfileStrength >= 80
-      ? "Strong profile — owners trust this worker faster."
+      ? t("trust.strong")
       : safeProfileStrength >= 50
-      ? "Good profile — add Aadhaar and more details to improve."
-      : "Complete your profile to improve trust and visibility.";
+      ? t("trust.good")
+      : t("trust.weak");
 
   return (
     <div className="mt-4 space-y-3">
       {isTopWorker && (
         <div className="rounded-full bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-600 px-4 py-2 text-center text-xs font-black text-black shadow-[0_0_25px_rgba(250,204,21,0.75)]">
           <Crown className="mr-1 inline h-4 w-4" />
-          Top Worker
+          {t("trust.top")}
         </div>
       )}
 
@@ -66,7 +70,7 @@ export default function SmartTrustCard({
           className={`rounded-2xl border bg-black/70 p-3 text-center shadow-md ${trustColorClass}`}
         >
           <ShieldCheck className="mx-auto mb-1 h-5 w-5" />
-          <p className="text-xs text-gray-400">Trust Score</p>
+          <p className="text-xs text-gray-400">{t("stats.trust")}</p>
           <p className="text-lg font-black">{safeTrustScore}%</p>
           <p className="text-[10px] font-semibold">{trustLevel}</p>
         </div>
@@ -84,9 +88,9 @@ export default function SmartTrustCard({
             <AlertCircle className="mx-auto mb-1 h-5 w-5" />
           )}
 
-          <p className="text-xs text-gray-400">Verification</p>
+          <p className="text-xs text-gray-400">{t("trust.verification")}</p>
           <p className="text-sm font-bold">
-            {aadhaarVerified ? "Aadhaar Done" : "Pending"}
+            {aadhaarVerified ? t("trust.aadhaarDone") : t("trust.pending")}
           </p>
         </div>
 
@@ -104,24 +108,24 @@ export default function SmartTrustCard({
             )}
           </div>
 
-          <p className="text-xs text-gray-400">Status</p>
+          <p className="text-xs text-gray-400">{t("trust.status")}</p>
           <p className="text-sm font-bold">
-            {isOnline ? "Online" : "Offline"}
+            {isOnline ? t("trust.online") : t("trust.offline")}
           </p>
         </div>
 
         <div className="rounded-2xl border border-purple-400/40 bg-black/70 p-3 text-center text-purple-400 shadow-md">
           <Award className="mx-auto mb-1 h-5 w-5" />
-          <p className="text-xs text-gray-400">Experience</p>
+          <p className="text-xs text-gray-400">{t("trust.experience")}</p>
           <p className="text-sm font-bold">
-            {experienceYears > 0 ? `${experienceYears}+ Years` : "Fresher"}
+            {experienceYears > 0 ? t("trust.years", { count: experienceYears }) : t("trust.fresher")}
           </p>
         </div>
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-xs text-gray-400">Profile Strength</p>
+          <p className="text-xs text-gray-400">{t("trust.strength")}</p>
           <p className="text-xs font-bold text-yellow-400">
             {safeProfileStrength}%
           </p>

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Search, MapPin, IndianRupee, Clock, ShieldCheck } from "lucide-react";
+import { Search, MapPin, IndianRupee, Clock } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function JobsFilterClient({ jobs }: { jobs: any[] }) {
+  const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const [city, setCity] = useState("");
   const [budget, setBudget] = useState("");
@@ -45,7 +47,7 @@ export default function JobsFilterClient({ jobs }: { jobs: any[] }) {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search job, skill, category..."
+              placeholder={t("jobs.searchPlaceholder")}
               className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
             />
           </div>
@@ -55,7 +57,7 @@ export default function JobsFilterClient({ jobs }: { jobs: any[] }) {
             <input
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              placeholder="Filter by city"
+              placeholder={t("jobs.cityPlaceholder")}
               className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
             />
           </div>
@@ -65,7 +67,7 @@ export default function JobsFilterClient({ jobs }: { jobs: any[] }) {
             <input
               value={budget}
               onChange={(e) => setBudget(e.target.value)}
-              placeholder="Min budget"
+              placeholder={t("jobs.budgetPlaceholder")}
               type="number"
               className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
             />
@@ -73,25 +75,25 @@ export default function JobsFilterClient({ jobs }: { jobs: any[] }) {
         </div>
 
         <p className="mt-2 text-xs text-slate-400">
-          {filteredJobs.length} trusted job found
+          {t("jobs.countFound", { count: filteredJobs.length })}
         </p>
       </section>
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white">Latest Jobs</h2>
+          <h2 className="text-xl font-bold text-white">{t("jobs.latest")}</h2>
 
           <span className="rounded-full border border-yellow-400/30 bg-yellow-400/10 px-3 py-1 text-xs font-semibold text-yellow-300">
-            {filteredJobs.length} found
+            {t("jobs.found", { count: filteredJobs.length })}
           </span>
         </div>
 
         <div className="grid gap-4">
           {filteredJobs.length === 0 ? (
             <div className="rounded-3xl border border-white/10 bg-white/5 p-6 text-center">
-              <p className="text-lg font-semibold text-white">No jobs found</p>
+              <p className="text-lg font-semibold text-white">{t("jobs.none")}</p>
               <p className="mt-1 text-sm text-slate-400">
-                Search ya filter change karke dobara try karo.
+                {t("jobs.noneHint")}
               </p>
             </div>
           ) : (
@@ -104,20 +106,16 @@ export default function JobsFilterClient({ jobs }: { jobs: any[] }) {
               return (
                 <Link
                   key={job.id}
-                  href={`/jobs/${job.id}`}
+                  href={`/worker/jobs/${job.id}`}
                   className="group rounded-3xl border border-white/10 bg-gradient-to-br from-white/10 to-white/5 p-5 shadow-lg transition hover:border-yellow-400/40 hover:shadow-[0_0_35px_rgba(250,204,21,0.15)]"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-yellow-400/15 px-3 py-1 text-xs font-bold text-yellow-300">
-                          Open Job
+                          {t("jobs.open")}
                         </span>
 
-                        <span className="flex items-center gap-1 rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                          <ShieldCheck size={13} />
-                          Verified Owner
-                        </span>
                       </div>
 
                       <h3 className="mt-3 text-lg font-bold text-white group-hover:text-yellow-300">
@@ -125,23 +123,23 @@ export default function JobsFilterClient({ jobs }: { jobs: any[] }) {
                       </h3>
 
                       <p className="mt-1 text-sm text-slate-400">
-                        {job.category || "Work"} · {job.location || job.city || "Local"}
+                        {job.category || t("jobs.work")} · {job.location || job.city || t("jobs.local")}
                       </p>
 
                       <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-300">
                         <span className="rounded-full border border-white/10 bg-black/20 px-3 py-1">
-                          Budget: ₹{minBudget} - ₹{maxBudget}
+                          {t("jobs.budget")}: ₹{minBudget} - ₹{maxBudget}
                         </span>
 
                         <span className="flex items-center gap-1 rounded-full border border-white/10 bg-black/20 px-3 py-1">
                           <Clock size={13} />
-                          Latest
+                          {t("jobs.new")}
                         </span>
                       </div>
                     </div>
 
                     <div className="rounded-full bg-yellow-400 px-4 py-2 text-xs font-bold text-black">
-                      View
+                      {t("jobs.view")}
                     </div>
                   </div>
                 </Link>

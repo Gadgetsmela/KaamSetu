@@ -281,3 +281,44 @@ textarea::placeholder {
   color: #111827 !important;
   font-weight: 800 !important;
 }
+/* ===== DARK THEME: browser ke apne controls bhi dark =====
+   Isse dropdown (select) ki list, date picker aur checkbox bhi dark
+   dikhte hain. Pehle dropdown ki list safed thi aur text bhi safed,
+   isliye options padhe nahi jaate the. */
+:root {
+  color-scheme: dark;
+}
+
+select option,
+select optgroup {
+  background-color: #0f172a;
+  color: #f9fafb;
+}
+
+select option:checked {
+  background-color: #d4af37;
+  color: #111827;
+}
+
+/* Halke (light) background wale hisse bhi dark theme me laayein,
+   warna un par safed text gayab ho jaata hai */
+.bg-gray-50,
+.bg-gray-100,
+.bg-gray-200,
+.bg-zinc-50,
+.bg-zinc-100,
+.bg-zinc-200,
+.bg-slate-50,
+.bg-slate-100,
+.bg-slate-200 {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #f9fafb !important;
+}
+
+/* Peeli (yellow) buttons par hamesha kaala text, card ke andar bhi */
+.card .bg-yellow-400,
+.card .bg-yellow-300,
+.bg-yellow-400.text-black,
+.bg-yellow-300.text-black {
+  color: #111827 !important;
+}

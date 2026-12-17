@@ -1,39 +1,29 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import jwt from "jsonwebtoken";
+import prisma from "@/lib/prisma";
+import { getUser } from "@/lib/getUser";
 
 export async function GET() {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("kaamsetu_token")?.value;
-
-    if (!token) {
-      return NextResponse.json({
-        success: false,
-        message: "No token",
-      });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as {
-      userId: string;
-      role: "OWNER" | "WORKER" | "ADMIN";
-      name?: string;
-      phone?: string;
-    };
-
-    return NextResponse.json({
-      success: true,
-      data: {
-        id: decoded.userId,
-        name: decoded.name || "User",
-        phone: decoded.phone || "",
-        role: decoded.role,
-      },
-    });
-  } catch (error) {
-    return NextResponse.json({
-      success: false,
-      message: "Unauthorized",
-    });
+  const session = await getUser();
+  if (!session) {
+    return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { id: true, name: true, phone: true, role: true },
+  });
+
+  if (!user) {
+    return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+  }
+
+  return NextResponse.json({
+    success: true,
+    data: {
+      id: user.id,
+      name: user.name || "User",
+      phone: user.phone.startsWith("google_") ? "" : user.phone,
+      role: user.role,
+    },
+  });
 }

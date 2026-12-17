@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function ApplicationActions({
   applicationId,
@@ -9,6 +10,7 @@ export default function ApplicationActions({
   applicationId: string;
 }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
 
   const handleAction = async (status: "ACCEPTED" | "REJECTED") => {
@@ -26,14 +28,14 @@ export default function ApplicationActions({
       const data = await res.json();
 
       if (!data.success) {
-        alert(data.message || "Status update failed");
+        alert(data.message || t("common.somethingWrong"));
         return;
       }
 
       router.refresh();
     } catch (error) {
       console.error("APPLICATION ACTION ERROR:", error);
-      alert("Something went wrong");
+      alert(t("common.somethingWrong"));
     } finally {
       setLoading(false);
     }
@@ -47,7 +49,7 @@ export default function ApplicationActions({
         onClick={() => handleAction("ACCEPTED")}
         className="rounded-xl bg-yellow-400 px-4 py-2 font-bold text-black disabled:opacity-60"
       >
-        Accept
+        {t("oa.accept")}
       </button>
 
       <button
@@ -56,7 +58,7 @@ export default function ApplicationActions({
         onClick={() => handleAction("REJECTED")}
         className="rounded-xl bg-red-500 px-4 py-2 font-bold text-white disabled:opacity-60"
       >
-        Reject
+        {t("oa.reject")}
       </button>
     </div>
   );

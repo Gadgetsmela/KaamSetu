@@ -127,7 +127,7 @@ async function saveWorkerProfile(req: NextRequest) {
         profilePhotoUrl: body.profilePhotoUrl || null,
         bio: body.bio || null,
 
-        idVerificationStatus: "PENDING",
+        verificationStatus: "PENDING",
         isVerified: false,
         verifiedBadge: false,
 

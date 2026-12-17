@@ -17,7 +17,7 @@ export default async function ProfilePage() {
   }
 
   if (user.role === "ADMIN") {
-    redirect("/admin");
+    redirect("/admin/dashboard");
   }
 
   redirect("/");

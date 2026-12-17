@@ -1,42 +1,24 @@
 import { cookies } from "next/headers";
-import jwt from "jsonwebtoken";
+import { SESSION_COOKIE, verifyToken } from "./auth/jwt";
 
 export type LoggedInUser = {
   userId: string;
   role: "WORKER" | "OWNER" | "ADMIN";
   name?: string;
-  phone?: string;
 };
 
+// Login token sirf ek jagah verify hota hai (lib/auth/jwt.ts), taaki
+// har route alag tareeke se token na padhe.
 export async function getUser(): Promise<LoggedInUser | null> {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("kaamsetu_token")?.value;
-
+    const token = (await cookies()).get(SESSION_COOKIE)?.value;
     if (!token) return null;
 
-    const secret = process.env.JWT_SECRET;
+    const decoded = await verifyToken(token);
+    if (!decoded.userId || !decoded.role) return null;
 
-    if (!secret) {
-      console.error("JWT_SECRET missing in .env");
-      return null;
-    }
-
-    const decoded = jwt.verify(token, secret) as LoggedInUser;
-
-    if (!decoded.userId || !decoded.role) {
-      console.error("Invalid token payload");
-      return null;
-    }
-
-    return {
-      userId: decoded.userId,
-      role: decoded.role,
-      name: decoded.name,
-      phone: decoded.phone,
-    };
-  } catch (error) {
-    console.error("GET_USER_ERROR:", error);
+    return { userId: decoded.userId, role: decoded.role, name: decoded.name };
+  } catch {
     return null;
   }
 }

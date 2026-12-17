@@ -1,56 +1,34 @@
 import { NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
-import { cookies } from "next/headers";
-import { prisma } from "@/lib/db";
+import { prisma } from "@/lib/prisma";
+import { getUser } from "@/lib/getUser";
 
 export async function GET() {
   try {
-    const token = cookies().get("kaamsetu_token")?.value;
+    const session = await getUser();
 
-    if (!token) {
+    if (!session || session.role !== "OWNER") {
       return NextResponse.json(
-        {
-          success: false,
-          message: "Unauthorized"
-        },
+        { success: false, message: "Unauthorized" },
         { status: 401 }
       );
     }
 
-    const decoded: any = jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    );
-
-    console.log("OWNER ID:", decoded.id);
-
+    // Filter database me hi: pehle saari applications load karke JS me
+    // `decoded.id` se filter hota tha, jo hamesha khaali list deta tha.
     const applications = await prisma.jobApplication.findMany({
+      where: { job: { ownerId: session.userId } },
       include: {
-        worker: true,
-        job: true
+        worker: { select: { id: true, name: true, phone: true, profileImage: true } },
+        job: true,
       },
-      orderBy: {
-        createdAt: "desc"
-      }
+      orderBy: { createdAt: "desc" },
     });
 
-    const filtered = applications.filter(
-      (a: any) => a.job.ownerId === decoded.id
-    );
-
-    return NextResponse.json({
-      success: true,
-      data: filtered
-    });
-
+    return NextResponse.json({ success: true, data: applications });
   } catch (error) {
-    console.error(error);
-
+    console.error("OWNER APPLICATIONS ERROR:", error);
     return NextResponse.json(
-      {
-        success: false,
-        message: "Server error"
-      },
+      { success: false, message: "Server error" },
       { status: 500 }
     );
   }

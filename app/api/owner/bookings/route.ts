@@ -19,7 +19,16 @@ export async function GET() {
       },
       include: {
         job: true,
-        worker: true,
+        // `worker: true` poora User bhejta tha, password hash samet
+        worker: {
+          select: {
+            id: true,
+            name: true,
+            phone: true,
+            profileImage: true,
+            workerProfile: { select: { verificationStatus: true } },
+          },
+        },
         application: true,
       },
       orderBy: {

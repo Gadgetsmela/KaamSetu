@@ -51,14 +51,44 @@ export async function POST(req: Request) {
       );
     }
 
-        const review = await prisma.review.create({
-        data: {
-    reviewerId: user.userId,
-    revieweeId,
-    type: "OWNER_TO_WORKER",
-    rating: ratingNumber,
-    comment: comment || "",
-  },
+    if (!Number.isInteger(ratingNumber)) {
+      return NextResponse.json(
+        { success: false, message: "Rating must be a whole number from 1 to 5" },
+        { status: 400 }
+      );
+    }
+
+    // Review sirf tab, jab dono ke beech ek COMPLETED booking ho.
+    // Pehle koi bhi kisi ko bhi fake 1-star / 5-star review de sakta tha.
+    const completedBooking = await prisma.booking.findFirst({
+      where: {
+        status: { in: ["COMPLETED", "REVIEWED"] },
+        OR: [
+          { ownerId: user.userId, workerId: revieweeId },
+          { workerId: user.userId, ownerId: revieweeId },
+        ],
+      },
+      select: { ownerId: true },
+    });
+
+    if (!completedBooking) {
+      return NextResponse.json(
+        { success: false, message: "You can review only after the work is completed" },
+        { status: 403 }
+      );
+    }
+
+    const type =
+      completedBooking.ownerId === user.userId ? "OWNER_TO_WORKER" : "WORKER_TO_OWNER";
+
+    const review = await prisma.review.create({
+      data: {
+        reviewerId: user.userId,
+        revieweeId,
+        type,
+        rating: ratingNumber,
+        comment: typeof comment === "string" ? comment.slice(0, 1000) : "",
+      },
       include: {
         reviewer: {
           select: {

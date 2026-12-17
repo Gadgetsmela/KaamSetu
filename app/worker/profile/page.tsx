@@ -2,7 +2,8 @@
 
 import SmartTrustCard from "@/components/worker/SmartTrustCard";
 import VerifiedBadge from "@/components/VerifiedBadge";
-import { t } from "@/lib/i18n";
+import { useLanguage } from "@/components/LanguageProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -34,36 +35,50 @@ const skillOptions = [
   "Helper",
 ];
 
-const workAreaOptions = [
-  "Own Village / Area",
-  "Within 2 km",
-  "Within 5 km",
-  "Within 10 km",
-  "Full City",
-  "Nearby District",
-  "Anywhere",
+// Value English me save hoti hai (database ke liye); dikhne wala label user ki bhasha me
+const workAreaOptions: { value: string; key: MessageKey }[] = [
+  { value: "Own Village / Area", key: "wp.area.own" },
+  { value: "Within 2 km", key: "wp.area.2km" },
+  { value: "Within 5 km", key: "wp.area.5km" },
+  { value: "Within 10 km", key: "wp.area.10km" },
+  { value: "Full City", key: "wp.area.city" },
+  { value: "Nearby District", key: "wp.area.district" },
+  { value: "Anywhere", key: "wp.area.anywhere" },
 ];
 
-const experienceOptions = [
-  { label: "Fresher", value: "0" },
-  { label: "1 Year", value: "1" },
-  { label: "2 Years", value: "2" },
-  { label: "3 Years", value: "3" },
-  { label: "5+ Years", value: "5" },
-];
+const skillKeys: Record<string, MessageKey> = {
+  Painter: "skill.painter",
+  Electrician: "skill.electrician",
+  Plumber: "skill.plumber",
+  Carpenter: "skill.carpenter",
+  Mason: "skill.mason",
+  Cleaner: "skill.cleaner",
+  Driver: "skill.driver",
+  "AC Technician": "skill.ac",
+  Welder: "skill.welder",
+  Cook: "skill.cook",
+  "Security Guard": "skill.security",
+  Helper: "skill.helper",
+};
 
-const budgetOptions = [
-  { label: "₹500/day", value: "500" },
-  { label: "₹800/day", value: "800" },
-  { label: "₹1000/day", value: "1000" },
-  { label: "₹1500/day", value: "1500" },
-  { label: "₹2000+/day", value: "2000" },
-];
+const experienceOptions = ["0", "1", "2", "3", "5"];
+
+const budgetOptions = ["500", "800", "1000", "1500", "2000"];
 
 export default function WorkerProfilePage() {
   const router = useRouter();
 
-  const [lang, setLang] = useState("en");
+  // Navbar wali language hi yahan bhi (pehle ye alag se localStorage padhta tha)
+  const { t } = useLanguage();
+  const skillLabel = (skill: string) => (skillKeys[skill] ? t(skillKeys[skill]) : skill);
+  const experienceLabel = (value: string) =>
+    value === "0"
+      ? t("trust.fresher")
+      : value === "5"
+      ? t("trust.years", { count: 5 })
+      : t(value === "1" ? "wp.oneYear" : "wp.nYears", { count: value });
+  const budgetLabel = (value: string) =>
+    t("wp.perDay", { amount: value === "2000" ? "₹2000+" : `₹${value}` });
   const [customSkill, setCustomSkill] = useState("");
   const [message, setMessage] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -113,9 +128,6 @@ export default function WorkerProfilePage() {
   const completion = form.profileStrength || calculateProfileCompletion();
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("kaamsetu_lang") || "en";
-    setLang(savedLang);
-
     const fetchProfile = async () => {
       try {
         const res = await fetch("/api/worker/profile", {
@@ -147,7 +159,7 @@ export default function WorkerProfilePage() {
 
             trustScore: profile.trustScore || 0,
             profileStrength: profile.profileStrength || 0,
-            idVerificationStatus: profile.idVerificationStatus || "PENDING",
+            idVerificationStatus: profile.verificationStatus || "PENDING",
             isVerified: Boolean(profile.isVerified),
             verifiedBadge: Boolean(profile.verifiedBadge),
           }));
@@ -160,7 +172,6 @@ export default function WorkerProfilePage() {
     fetchProfile();
   }, []);
 
-  const tr = t[lang as keyof typeof t] || t.en;
 
   const updateForm = (
     key: keyof typeof form,
@@ -183,7 +194,7 @@ export default function WorkerProfilePage() {
     if (!skill) return;
 
     if (form.skills.includes(skill)) {
-      setMessage("Skill already added");
+      setMessage(t("wp.msg.skillExists"));
       return;
     }
 
@@ -208,24 +219,24 @@ export default function WorkerProfilePage() {
     type: "profile" | "aadhaarFront" | "aadhaarBack"
   ) => {
     if (!file.type.startsWith("image/")) {
-      setMessage("Only image files allowed");
+      setMessage(t("wp.msg.onlyImages"));
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setMessage("Image size must be below 5MB");
+      setMessage(t("wp.msg.tooBig"));
       return;
     }
 
     try {
       setUploading(true);
-      setMessage("Image uploading...");
+      setMessage(t("wp.msg.uploading"));
 
       const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
       const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 
       if (!cloudName || !uploadPreset) {
-        setMessage("Cloudinary env missing");
+        setMessage(t("wp.msg.uploadFailed"));
         return;
       }
 
@@ -241,7 +252,7 @@ export default function WorkerProfilePage() {
       const uploaded = await res.json();
 
       if (!res.ok || !uploaded.secure_url) {
-        setMessage(uploaded.error?.message || "Image upload failed");
+        setMessage(uploaded.error?.message || t("wp.msg.uploadFailed"));
         return;
       }
 
@@ -253,10 +264,10 @@ export default function WorkerProfilePage() {
           : "aadhaarBackUrl";
 
       updateForm(field, uploaded.secure_url);
-      setMessage("Image uploaded successfully");
+      setMessage(t("wp.msg.uploaded"));
     } catch (error) {
       console.log(error);
-      setMessage("Upload failed");
+      setMessage(t("wp.msg.uploadFailed"));
     } finally {
       setUploading(false);
     }
@@ -265,17 +276,17 @@ export default function WorkerProfilePage() {
   const submit = async () => {
     if (saving || uploading) return;
 
-    if (!form.name.trim()) return setMessage("Name required");
-    if (!form.phone.trim()) return setMessage("Phone required");
-    if (!form.state) return setMessage("State required");
-    if (!form.district.trim()) return setMessage("District / City required");
-    if (!form.village.trim()) return setMessage("Village / Area required");
-    if (!form.location) return setMessage("Work range required");
-    if (form.skills.length === 0) return setMessage("At least one skill required");
-    if (!form.experienceYears) return setMessage("Experience required");
-    if (!form.expectedWage) return setMessage("Budget required");
-    if (!form.availability) return setMessage("Availability required");
-    if (!form.profilePhotoUrl) return setMessage("Profile photo required");
+    if (!form.name.trim()) return setMessage(t("wp.req.name"));
+    if (!form.phone.trim()) return setMessage(t("wp.req.phone"));
+    if (!form.state) return setMessage(t("wp.req.state"));
+    if (!form.district.trim()) return setMessage(t("wp.req.district"));
+    if (!form.village.trim()) return setMessage(t("wp.req.village"));
+    if (!form.location) return setMessage(t("wp.req.range"));
+    if (form.skills.length === 0) return setMessage(t("wp.req.skill"));
+    if (!form.experienceYears) return setMessage(t("wp.req.experience"));
+    if (!form.expectedWage) return setMessage(t("wp.req.budget"));
+    if (!form.availability) return setMessage(t("wp.req.availability"));
+    if (!form.profilePhotoUrl) return setMessage(t("wp.req.photo"));
 
     const payload = {
       ...form,
@@ -287,7 +298,7 @@ export default function WorkerProfilePage() {
 
     try {
       setSaving(true);
-      setMessage("Saving profile...");
+      setMessage(t("wp.msg.saving"));
 
       const res = await fetch("/api/worker/profile", {
         method: "PUT",
@@ -298,7 +309,7 @@ export default function WorkerProfilePage() {
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        setMessage(data.message || "Profile save failed");
+        setMessage(data.message || t("wp.msg.saveFailed"));
         return;
       }
 
@@ -306,7 +317,7 @@ export default function WorkerProfilePage() {
       router.refresh();
     } catch (error) {
       console.log(error);
-      setMessage("Something went wrong");
+      setMessage(t("common.somethingWrong"));
     } finally {
       setSaving(false);
     }
@@ -314,7 +325,7 @@ export default function WorkerProfilePage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 rounded-3xl border border-yellow-500/30 bg-black/80 p-5 text-white">
-      <h2 className="text-3xl font-black text-yellow-300">Worker Profile</h2>
+      <h2 className="text-3xl font-black text-yellow-300">{t("wp.title")}</h2>
 
       <div className="mb-6 flex justify-center">
         <div className="relative">
@@ -348,7 +359,7 @@ export default function WorkerProfilePage() {
 
       <div className="mb-4">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-sm text-yellow-300">Profile Completion</p>
+          <p className="text-sm text-yellow-300">{t("trust.strength")}</p>
           <p className="text-sm font-bold text-yellow-400">{completion}%</p>
         </div>
 
@@ -364,14 +375,14 @@ export default function WorkerProfilePage() {
 
       <input
         className="w-full rounded-xl bg-white/10 p-4"
-        placeholder={tr.fullName || "Full Name"}
+        placeholder={t("auth.fullName")}
         value={form.name}
         onChange={(e) => updateForm("name", e.target.value)}
       />
 
       <input
         className="w-full rounded-xl bg-white/10 p-4"
-        placeholder={tr.phone || "Phone"}
+        placeholder={t("wp.phone")}
         value={form.phone}
         onChange={(e) => updateForm("phone", e.target.value)}
       />
@@ -381,24 +392,24 @@ export default function WorkerProfilePage() {
         onChange={(e) => updateForm("state", e.target.value)}
         className="w-full rounded-xl bg-zinc-900 p-4"
       >
-        <option value="">Select State</option>
+        <option value="">{t("wp.selectState")}</option>
         {stateOptions.map((state) => (
           <option key={state} value={state}>
-            {state}
+            {state === "Other" ? t("wp.other") : state}
           </option>
         ))}
       </select>
 
       <input
         className="w-full rounded-xl bg-white/10 p-4"
-        placeholder={tr.district || "District / City"}
+        placeholder={t("wp.district")}
         value={form.district}
         onChange={(e) => updateForm("district", e.target.value)}
       />
 
       <input
         className="w-full rounded-xl bg-white/10 p-4"
-        placeholder={tr.village || "Village / Area"}
+        placeholder={t("wp.village")}
         value={form.village}
         onChange={(e) => updateForm("village", e.target.value)}
       />
@@ -408,16 +419,16 @@ export default function WorkerProfilePage() {
         onChange={(e) => updateForm("location", e.target.value)}
         className="w-full rounded-xl bg-zinc-900 p-4"
       >
-        <option value="">Select Work Range</option>
+        <option value="">{t("wp.selectRange")}</option>
         {workAreaOptions.map((area) => (
-          <option key={area} value={area}>
-            {area}
+          <option key={area.value} value={area.value}>
+            {t(area.key)}
           </option>
         ))}
       </select>
 
       <div className="rounded-2xl border border-yellow-500/30 bg-white/5 p-4">
-        <p className="mb-3 font-bold text-yellow-300">Select Skills</p>
+        <p className="mb-3 font-bold text-yellow-300">{t("wp.selectSkills")}</p>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {skillOptions.map((skill) => (
@@ -431,7 +442,7 @@ export default function WorkerProfilePage() {
                   : "bg-white/10 text-white"
               }`}
             >
-              {skill}
+              {skillLabel(skill)}
             </button>
           ))}
         </div>
@@ -439,7 +450,7 @@ export default function WorkerProfilePage() {
         <div className="mt-4 flex gap-2">
           <input
             className="flex-1 rounded-xl bg-white/10 p-3"
-            placeholder="Add custom skill"
+            placeholder={t("wp.customSkill")}
             value={customSkill}
             onChange={(e) => setCustomSkill(e.target.value)}
           />
@@ -449,7 +460,7 @@ export default function WorkerProfilePage() {
             onClick={addCustomSkill}
             className="rounded-xl bg-yellow-400 px-4 font-bold text-black"
           >
-            Add
+            {t("wp.add")}
           </button>
         </div>
 
@@ -462,7 +473,7 @@ export default function WorkerProfilePage() {
                 onClick={() => removeSkill(skill)}
                 className="rounded-full bg-yellow-400 px-3 py-1 text-sm font-bold text-black"
               >
-                {skill} ×
+                {skillLabel(skill)} ×
               </button>
             ))}
           </div>
@@ -474,10 +485,10 @@ export default function WorkerProfilePage() {
         onChange={(e) => updateForm("experienceYears", e.target.value)}
         className="w-full rounded-xl bg-zinc-900 p-4"
       >
-        <option value="">Select Experience</option>
-        {experienceOptions.map((item) => (
-          <option key={item.value} value={item.value}>
-            {item.label}
+        <option value="">{t("wp.selectExperience")}</option>
+        {experienceOptions.map((value) => (
+          <option key={value} value={value}>
+            {experienceLabel(value)}
           </option>
         ))}
       </select>
@@ -487,10 +498,10 @@ export default function WorkerProfilePage() {
         onChange={(e) => updateForm("expectedWage", e.target.value)}
         className="w-full rounded-xl bg-zinc-900 p-4"
       >
-        <option value="">Select Expected Budget</option>
-        {budgetOptions.map((item) => (
-          <option key={item.value} value={item.value}>
-            {item.label}
+        <option value="">{t("wp.selectBudget")}</option>
+        {budgetOptions.map((value) => (
+          <option key={value} value={value}>
+            {budgetLabel(value)}
           </option>
         ))}
       </select>
@@ -500,15 +511,15 @@ export default function WorkerProfilePage() {
         onChange={(e) => updateForm("availability", e.target.value)}
         className="w-full rounded-xl bg-zinc-900 p-4"
       >
-        <option value="">Select Availability</option>
-        <option value="FULL_TIME">Full Time</option>
-        <option value="PART_TIME">Part Time</option>
-        <option value="EMERGENCY">Emergency Only</option>
+        <option value="">{t("wp.selectAvailability")}</option>
+        <option value="FULL_TIME">{t("wp.fullTime")}</option>
+        <option value="PART_TIME">{t("wp.partTime")}</option>
+        <option value="EMERGENCY">{t("wp.emergency")}</option>
       </select>
 
       <textarea
         className="w-full rounded-xl bg-white/10 p-4"
-        placeholder={tr.workerBio || "Tell owners about your work experience"}
+        placeholder={t("wp.bio")}
         rows={4}
         value={form.bio}
         onChange={(e) => updateForm("bio", e.target.value)}
@@ -516,12 +527,12 @@ export default function WorkerProfilePage() {
 
       <input
         className="w-full rounded-xl bg-white/10 p-4"
-        placeholder="Aadhaar Number"
+        placeholder={t("wp.aadhaar")}
         value={form.aadhaarNumber}
         onChange={(e) => updateForm("aadhaarNumber", e.target.value)}
       />
 
-      <label className="block font-bold text-yellow-300">Aadhaar Front</label>
+      <label className="block font-bold text-yellow-300">{t("wp.aadhaarFront")}</label>
 
       {form.aadhaarFrontUrl && (
         <img
@@ -540,7 +551,7 @@ export default function WorkerProfilePage() {
         }
       />
 
-      <label className="block font-bold text-yellow-300">Aadhaar Back</label>
+      <label className="block font-bold text-yellow-300">{t("wp.aadhaarBack")}</label>
 
       {form.aadhaarBackUrl && (
         <img
@@ -565,7 +576,7 @@ export default function WorkerProfilePage() {
         disabled={saving || uploading}
         className="w-full rounded-2xl bg-yellow-400 py-4 font-black text-black disabled:opacity-50"
       >
-        {uploading ? "Uploading..." : saving ? "Saving..." : tr.save || "Save"}
+        {uploading ? t("wp.uploadingShort") : saving ? t("wp.savingShort") : t("wp.save")}
       </button>
 
       {message && (
