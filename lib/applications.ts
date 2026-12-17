@@ -48,7 +48,24 @@ export async function updateApplicationStatus(params: {
     }
   }
 
+  // Pehle accept kiya tha, ab reject/shortlist: kaam shuru ho chuka ho to mana,
+  // warna booking cancel (pehle booking aur OTP chalte rehte the)
+  const unAccepting = application.status === "ACCEPTED" && status !== "ACCEPTED";
+  if (unAccepting) {
+    const booking = await prisma.booking.findUnique({ where: { applicationId } });
+    if (booking && (booking.status === "IN_PROGRESS" || booking.status === "COMPLETED" || booking.status === "REVIEWED")) {
+      return { ok: false, message: "Work has already started for this worker", status: 400 };
+    }
+  }
+
   const updated = await prisma.$transaction(async (tx) => {
+    if (unAccepting) {
+      await tx.booking.updateMany({
+        where: { applicationId, status: "CONFIRMED" },
+        data: { status: "CANCELLED", cancelledAt: new Date() },
+      });
+    }
+
     const app = await tx.jobApplication.update({
       where: { id: applicationId },
       data: { status },
@@ -60,7 +77,20 @@ export async function updateApplicationStatus(params: {
         where: { applicationId: app.id },
       });
 
-      if (!existingBooking) {
+      if (existingBooking && existingBooking.status === "CANCELLED") {
+        // Dobara accept: purani cancel booking phir se chalu, naye OTP ke saath
+        await tx.booking.update({
+          where: { id: existingBooking.id },
+          data: {
+            status: "CONFIRMED",
+            cancelledAt: null,
+            otp: randomInt(100000, 1000000).toString(),
+            otpVerified: false,
+            otpVerifiedAt: null,
+            otpAttempts: 0,
+          },
+        });
+      } else if (!existingBooking) {
         await tx.booking.create({
           data: {
             applicationId: app.id,

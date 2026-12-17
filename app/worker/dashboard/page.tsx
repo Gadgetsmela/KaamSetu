@@ -19,7 +19,7 @@ export default async function WorkerDashboard() {
 
   if (!user) {
     return (
-      <div className="rounded-2xl border border-yellow-500/30 bg-black/40 p-6 text-white">
+      <div className="rounded-2xl border border-white/10 bg-black/40 p-6 text-white">
         {t("common.loginAgain")}
       </div>
     );
@@ -120,13 +120,13 @@ export default async function WorkerDashboard() {
           </p>
         </div>
 
-        <div className="rounded-full border border-yellow-400/30 bg-yellow-400/10 px-4 py-2 text-sm font-semibold text-yellow-300">
+        <div className="rounded-full border border-white/10 bg-yellow-400/10 px-4 py-2 text-sm font-semibold text-yellow-300">
           {verificationLabel}
         </div>
       </div>
 
       {/* TRUST CARD */}
-      <div className="rounded-3xl border border-yellow-500/20 bg-gradient-to-br from-zinc-900/95 to-black/95 p-5 shadow-[0_0_35px_rgba(0,0,0,0.45)]">
+      <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-zinc-900/95 to-black/95 p-5">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-black text-white">
@@ -165,7 +165,7 @@ export default async function WorkerDashboard() {
           return (
             <div
               key={item.title}
-              className="rounded-3xl border border-yellow-500/10 bg-gradient-to-br from-zinc-900/95 to-black/95 p-5 shadow-[0_0_35px_rgba(0,0,0,0.45)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-yellow-400/30"
+              className="rounded-3xl border border-white/10 bg-gradient-to-br from-zinc-900/95 to-black/95 p-5 backdrop-blur-xl transition duration-300 hover:border-white/25"
             >
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-400/10 text-yellow-300">
                 <Icon size={22} />
@@ -187,7 +187,7 @@ export default async function WorkerDashboard() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Link
           href="/worker/notifications"
-          className="flex items-center justify-center gap-3 rounded-3xl border border-yellow-500/20 bg-black/40 p-5 font-bold text-white transition hover:border-yellow-400/30 hover:bg-yellow-400/5"
+          className="flex items-center justify-center gap-3 rounded-3xl border border-white/10 bg-black/40 p-5 font-bold text-white transition hover:border-white/25 hover:bg-yellow-400/5"
         >
           <Bell size={20} />
           {t("notifications")}
@@ -195,7 +195,7 @@ export default async function WorkerDashboard() {
 
         <Link
           href="/jobs"
-          className="rounded-3xl bg-gradient-to-r from-yellow-300 to-yellow-400 p-5 text-center text-lg font-black text-black shadow-[0_0_35px_rgba(250,204,21,0.35)] transition hover:shadow-[0_0_35px_rgba(250,204,21,0.8)]"
+          className="rounded-3xl bg-gradient-to-r from-yellow-300 to-yellow-400 p-5 text-center text-lg font-black text-black transition"
         >
           {t("home.browseJobs")}
         </Link>
@@ -205,7 +205,7 @@ export default async function WorkerDashboard() {
       {(!workerProfile || (workerProfile.profileStrength || 0) < 80) && (
         <Link
           href="/worker/profile"
-          className="flex items-center justify-center rounded-3xl border border-yellow-500/20 bg-gradient-to-r from-yellow-400/10 to-yellow-300/10 px-6 py-5 text-center text-lg font-bold text-yellow-100 shadow-[0_0_25px_rgba(250,204,21,0.08)] transition hover:border-yellow-400/40"
+          className="flex items-center justify-center rounded-3xl border border-white/10 bg-gradient-to-r from-yellow-400/10 to-yellow-300/10 px-6 py-5 text-center text-lg font-bold text-yellow-100 transition hover:border-white/25"
         >
           {t("wd.completeProfile")}
         </Link>
@@ -227,7 +227,7 @@ export default async function WorkerDashboard() {
               <Link
                 key={job.id}
                 href={`/worker/jobs/${job.id}`}
-                className="rounded-3xl border border-yellow-500/10 bg-gradient-to-br from-zinc-900/95 to-black/95 p-6 shadow-[0_0_35px_rgba(0,0,0,0.45)] backdrop-blur-xl transition duration-300 hover:border-yellow-400/30 hover:shadow-[0_0_40px_rgba(250,204,21,0.12)]"
+                className="rounded-3xl border border-white/10 bg-gradient-to-br from-zinc-900/95 to-black/95 p-6 backdrop-blur-xl transition duration-300 hover:border-white/25"
               >
                 <h4 className="mb-4 text-2xl font-black text-white">
                   {job.title}
@@ -262,7 +262,7 @@ export default async function WorkerDashboard() {
                     {new Date(job.createdAt).toLocaleDateString("en-IN")}
                   </span>
 
-                  <span className="rounded-full bg-yellow-400 px-5 py-2 text-sm font-bold text-black shadow-[0_0_20px_rgba(250,204,21,0.35)]">
+                  <span className="rounded-full bg-yellow-400 px-5 py-2 text-sm font-bold text-black">
                     {t("wd.viewJob")}
                   </span>
                 </div>

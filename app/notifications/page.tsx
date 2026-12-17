@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
+import EmptyState from "@/components/EmptyState";
 
 type Notification = {
   id: string;
@@ -42,7 +43,7 @@ export default function NotificationsPage() {
       {loading ? (
         <p className="rounded-xl bg-white p-3">{t("common.loading")}</p>
       ) : items.length === 0 ? (
-        <p className="rounded-xl bg-white p-3">{t("notif.none")}</p>
+        <EmptyState icon="🔔" text={t("notif.none")} />
       ) : (
         items.map((n) => (
           <div key={n.id} className="rounded-xl bg-white p-3">

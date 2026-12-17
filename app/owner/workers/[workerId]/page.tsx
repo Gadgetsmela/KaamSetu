@@ -125,12 +125,10 @@ export default async function OwnerWorkerProfilePage({
         {t("ow.back")}
       </Link>
 
-      <section className="relative overflow-hidden rounded-[2rem] border border-yellow-400/20 bg-gradient-to-br from-slate-950 via-slate-900 to-black p-6 shadow-2xl">
-        <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full bg-yellow-400/10 blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 h-52 w-52 rounded-full bg-cyan-400/10 blur-3xl" />
+      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-950 via-slate-900 to-black p-6 shadow-2xl">
 
         <div className="relative flex flex-col gap-5 md:flex-row md:items-center">
-          <div className="grid h-28 w-28 place-items-center rounded-full border border-yellow-400/30 bg-yellow-400 text-4xl font-black text-black shadow-xl shadow-yellow-500/20">
+          <div className="grid h-28 w-28 place-items-center rounded-full border border-white/10 bg-yellow-400 text-4xl font-black text-black shadow-xl">
             {worker.name?.charAt(0) || "W"}
           </div>
 
@@ -311,7 +309,7 @@ function ProfileCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-3xl border border-white/10 bg-white/5 p-5 text-white backdrop-blur-xl transition-all duration-300 hover:border-yellow-400/30">
+    <div className="rounded-3xl border border-white/10 bg-white/5 p-5 text-white backdrop-blur-xl transition-all duration-300 hover:border-white/25">
       <h2 className="mb-3 text-lg font-black">{title}</h2>
       {children}
     </div>

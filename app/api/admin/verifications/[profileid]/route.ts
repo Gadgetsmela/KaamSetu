@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getUser } from "@/lib/getUser";
+import { deletePrivateImage } from "@/lib/aadhaarPrivacy";
 
 export async function PATCH(req: Request) {
   try {
@@ -15,8 +16,6 @@ export async function PATCH(req: Request) {
 
     const url = new URL(req.url);
     const profileId = url.pathname.split("/").pop();
-
-    console.log("PATCH PROFILE ID:", profileId);
 
     if (!profileId || profileId === "[profileId]") {
       return NextResponse.json(
@@ -35,6 +34,22 @@ export async function PATCH(req: Request) {
       );
     }
 
+    const existing = await prisma.workerProfile.findUnique({
+      where: { id: profileId },
+      select: { aadhaarFrontUrl: true, aadhaarBackUrl: true },
+    });
+    if (!existing) {
+      return NextResponse.json(
+        { success: false, message: "Profile not found" },
+        { status: 404 }
+      );
+    }
+
+    // Faisla hote hi Aadhaar photos delete: KaamSetu unhe rakhta hi nahi.
+    // Reject hone par worker nayi photo daalega.
+    await deletePrivateImage(existing.aadhaarFrontUrl);
+    await deletePrivateImage(existing.aadhaarBackUrl);
+
     const updatedProfile = await prisma.workerProfile.update({
       where: {
         id: profileId,
@@ -44,7 +59,10 @@ export async function PATCH(req: Request) {
         verifiedAt: status === "APPROVED" ? new Date() : null,
         isVerified: status === "APPROVED",
         verifiedBadge: status === "APPROVED",
+        aadhaarFrontUrl: null,
+        aadhaarBackUrl: null,
       },
+      select: { id: true, verificationStatus: true, isVerified: true },
     });
 
     return NextResponse.json({

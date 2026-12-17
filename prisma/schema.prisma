@@ -79,6 +79,9 @@ model User {
   workerProfile    WorkerProfile?
   googleId         String?           @unique
   profileImage     String?
+  phoneVerifiedAt  DateTime?
+  blockedAt        DateTime?
+  blockedReason    String?
   jobs             Job[]             @relation("OwnerJobs")
   applications     JobApplication[]
   workerBookings   Booking[]         @relation("WorkerBookings")
@@ -92,6 +95,7 @@ model User {
   emergencyReports EmergencyReport[]
   adminActions     AdminAction[]     @relation("AdminActor")
   savedJobs        SavedJob[]
+  pushSubscriptions PushSubscription[]
 }
 
 model OwnerProfile {
@@ -145,6 +149,10 @@ model WorkerProfile {
   city  String?
 
   location        String?
+  latitude        Float?
+  longitude       Float?
+  serviceRadiusKm Int      @default(10)
+  jobAlerts       Boolean  @default(true)
   skills          String[] @default([])
   experienceYears Int      @default(0)
   expectedWage    Int      @default(0)
@@ -186,6 +194,10 @@ model Job {
   contactPreference String
   urgency           JobUrgency
   imageUrls         String[]
+  address           String?
+  pincode           String?
+  latitude          Float?
+  longitude         Float?
   status            JobStatus  @default(POSTED)
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
@@ -197,6 +209,7 @@ model Job {
   savedBy      SavedJob[]
 
   @@index([category, location, urgency])
+  @@index([latitude, longitude])
 }
 
 model JobApplication {
@@ -229,6 +242,7 @@ model Booking {
   otp           String?
   otpVerified   Boolean   @default(false)
   otpVerifiedAt DateTime?
+  otpAttempts   Int       @default(0)
 
   scheduledAt DateTime?
   startedAt   DateTime?
@@ -249,6 +263,7 @@ model Booking {
   worker      User            @relation("WorkerBookings", fields: [workerId], references: [id], onDelete: Cascade)
   owner       User            @relation("OwnerBookings", fields: [ownerId], references: [id], onDelete: Cascade)
   application JobApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  reviews     Review[]
 
   @@index([workerId])
   @@index([ownerId])
@@ -269,15 +284,19 @@ model Review {
   rating     Int
   comment    String?
   isVisible  Boolean    @default(true)
+  bookingId  String?
+  tags       String[]   @default([])
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
 
+  booking  Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
   reviewer User @relation("GivenReviews", fields: [reviewerId], references: [id], onDelete: Cascade)
   reviewee User @relation("ReceivedReviews", fields: [revieweeId], references: [id], onDelete: Cascade)
 
   @@index([revieweeId])
   @@index([reviewerId])
   @@index([type])
+  @@unique([bookingId, reviewerId])
 }
 
 model Message {
@@ -354,4 +373,34 @@ model EmergencyReport {
   updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PhoneOtp {
+  id         String    @id @default(cuid())
+  phone      String
+  purpose    String
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  ip         String?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, purpose, createdAt])
+  @@index([ip, createdAt])
+}
+
+model PushSubscription {
+  id         String    @id @default(cuid())
+  userId     String
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

@@ -5,6 +5,13 @@ import {
   calculateProfileStrength,
   calculateTrustScore,
 } from "@/lib/calculateWorkerTrust";
+import {
+  deletePrivateImage,
+  isMaskedAadhaar,
+  isPrivateImageRef,
+  isValidAadhaar,
+  maskAadhaar,
+} from "@/lib/aadhaarPrivacy";
 
 export async function GET() {
   try {
@@ -21,9 +28,20 @@ export async function GET() {
       where: { userId: user.userId },
     });
 
+    if (profile) {
+      return NextResponse.json({ success: true, data: profile });
+    }
+
+    // Naya worker: profile abhi nahi bani. Signup wala naam aur mobile
+    // pehle se bhar do, taaki dobara type na karna pade.
+    const account = await prisma.user.findUnique({
+      where: { id: user.userId },
+      select: { name: true, phone: true },
+    });
+
     return NextResponse.json({
       success: true,
-      data: profile,
+      data: account ? { name: account.name, phone: account.phone } : null,
     });
   } catch (error) {
     console.error("WORKER PROFILE GET ERROR:", error);
@@ -32,7 +50,6 @@ export async function GET() {
       {
         success: false,
         message: "Profile fetch failed",
-        error: String(error),
       },
       { status: 500 }
     );
@@ -50,6 +67,14 @@ async function saveWorkerProfile(req: NextRequest) {
       );
     }
 
+    // Sirf Worker account hi worker profile bana sakta hai
+    if (user.role !== "WORKER") {
+      return NextResponse.json(
+        { success: false, message: "Only worker accounts can have a worker profile" },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
 
     const existingProfile = await prisma.workerProfile.findUnique({
@@ -63,6 +88,47 @@ async function saveWorkerProfile(req: NextRequest) {
           .map((s) => s.trim())
           .filter(Boolean);
 
+    // ===== Aadhaar (privacy) =====
+    // Number: poora kabhi save nahi hota, sirf "XXXX XXXX 1234"
+    const incomingNumber = String(body.aadhaarNumber || "").trim();
+    let aadhaarNumber = existingProfile?.aadhaarNumber ?? null;
+    if (incomingNumber && !isMaskedAadhaar(incomingNumber)) {
+      if (!isValidAadhaar(incomingNumber)) {
+        return NextResponse.json(
+          { success: false, message: "Invalid Aadhaar number. Please check all 12 digits." },
+          { status: 400 }
+        );
+      }
+      aadhaarNumber = maskAadhaar(incomingNumber);
+    }
+    if (aadhaarNumber && !isMaskedAadhaar(aadhaarNumber) && /^\d{12}$/.test(aadhaarNumber.replace(/\D/g, ""))) {
+      aadhaarNumber = maskAadhaar(aadhaarNumber); // purana poora number ho to bhi chhupa dein
+    }
+
+    // Photos: sirf private upload (/api/upload, kind=aadhaar) ka ref chalega, public URL nahi
+    const pickImage = (incoming: unknown, existing: string | null | undefined) =>
+      isPrivateImageRef(incoming) ? incoming : existing ?? null;
+    const aadhaarFrontUrl = pickImage(body.aadhaarFrontUrl, existingProfile?.aadhaarFrontUrl);
+    const aadhaarBackUrl = pickImage(body.aadhaarBackUrl, existingProfile?.aadhaarBackUrl);
+
+    const aadhaarChanged =
+      aadhaarNumber !== (existingProfile?.aadhaarNumber ?? null) ||
+      aadhaarFrontUrl !== (existingProfile?.aadhaarFrontUrl ?? null) ||
+      aadhaarBackUrl !== (existingProfile?.aadhaarBackUrl ?? null);
+
+    // Badli hui purani private photo delete karein
+    if (existingProfile?.aadhaarFrontUrl && existingProfile.aadhaarFrontUrl !== aadhaarFrontUrl) {
+      await deletePrivateImage(existingProfile.aadhaarFrontUrl);
+    }
+    if (existingProfile?.aadhaarBackUrl && existingProfile.aadhaarBackUrl !== aadhaarBackUrl) {
+      await deletePrivateImage(existingProfile.aadhaarBackUrl);
+    }
+
+    // Aadhaar badla to dobara verify hoga (pehle approve ke baad bhi badal kar badge bana rehta tha)
+    const verificationReset = aadhaarChanged
+      ? { verificationStatus: "PENDING" as const, isVerified: false, verifiedBadge: false, verifiedAt: null }
+      : {};
+
     const experienceYears = Number(body.experienceYears || 0);
     const expectedWage = Number(body.expectedWage || 0);
 
@@ -75,7 +141,7 @@ async function saveWorkerProfile(req: NextRequest) {
       expectedWage,
       availability: body.availability || existingProfile?.availability || "",
       bio: body.bio || existingProfile?.bio || "",
-      aadhaarVerified: existingProfile?.isVerified || false,
+      aadhaarVerified: aadhaarChanged ? false : existingProfile?.isVerified || false,
       phoneVerified: Boolean(body.phone || existingProfile?.phone),
     };
 
@@ -96,15 +162,16 @@ async function saveWorkerProfile(req: NextRequest) {
         expectedWage,
         availability: body.availability || "",
 
-        aadhaarNumber: body.aadhaarNumber || null,
-        aadhaarFrontUrl: body.aadhaarFrontUrl || null,
-        aadhaarBackUrl: body.aadhaarBackUrl || null,
+        aadhaarNumber,
+        aadhaarFrontUrl,
+        aadhaarBackUrl,
 
         profilePhotoUrl: body.profilePhotoUrl || null,
         bio: body.bio || null,
 
         trustScore,
         profileStrength,
+        ...verificationReset,
       },
 
       create: {
@@ -120,9 +187,9 @@ async function saveWorkerProfile(req: NextRequest) {
         expectedWage,
         availability: body.availability || "",
 
-        aadhaarNumber: body.aadhaarNumber || null,
-        aadhaarFrontUrl: body.aadhaarFrontUrl || null,
-        aadhaarBackUrl: body.aadhaarBackUrl || null,
+        aadhaarNumber,
+        aadhaarFrontUrl,
+        aadhaarBackUrl,
 
         profilePhotoUrl: body.profilePhotoUrl || null,
         bio: body.bio || null,
@@ -148,7 +215,6 @@ async function saveWorkerProfile(req: NextRequest) {
       {
         success: false,
         message: "Profile save failed",
-        error: String(error),
       },
       { status: 500 }
     );

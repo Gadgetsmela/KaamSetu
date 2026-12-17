@@ -232,6 +232,22 @@ export default function WorkerProfilePage() {
       setUploading(true);
       setMessage(t("wp.msg.uploading"));
 
+      // Aadhaar photo: server se private storage me (koi public link nahi banta)
+      if (type !== "profile") {
+        const body = new FormData();
+        body.append("file", file);
+        body.append("kind", "aadhaar");
+        const res = await fetch("/api/upload", { method: "POST", body });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success || !data.ref) {
+          setMessage(data.message || t("wp.msg.uploadFailed"));
+          return;
+        }
+        updateForm(type === "aadhaarFront" ? "aadhaarFrontUrl" : "aadhaarBackUrl", data.ref);
+        setMessage(t("wp.msg.uploaded"));
+        return;
+      }
+
       const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
       const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 
@@ -273,20 +289,52 @@ export default function WorkerProfilePage() {
     }
   };
 
+  // Form 3 chhote steps me: 1) naam, photo, jagah  2) kaam aur mazdoori  3) Aadhaar
+  const [step, setStep] = useState(1);
+  const TOTAL_STEPS = 3;
+
+  const stepError = (s: number): string | null => {
+    if (s === 1) {
+      if (!form.profilePhotoUrl) return t("wp.req.photo");
+      if (!form.name.trim()) return t("wp.req.name");
+      if (!form.phone.trim()) return t("wp.req.phone");
+      if (!form.state) return t("wp.req.state");
+      if (!form.district.trim()) return t("wp.req.district");
+      if (!form.village.trim()) return t("wp.req.village");
+      if (!form.location) return t("wp.req.range");
+    }
+    if (s === 2) {
+      if (form.skills.length === 0) return t("wp.req.skill");
+      if (!form.experienceYears) return t("wp.req.experience");
+      if (!form.expectedWage) return t("wp.req.budget");
+      if (!form.availability) return t("wp.req.availability");
+    }
+    return null;
+  };
+
+  const goToStep = (next: number) => {
+    setStep(next);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const goNext = () => {
+    const error = stepError(step);
+    if (error) return setMessage(error);
+    setMessage("");
+    goToStep(Math.min(step + 1, TOTAL_STEPS));
+  };
+
   const submit = async () => {
     if (saving || uploading) return;
 
-    if (!form.name.trim()) return setMessage(t("wp.req.name"));
-    if (!form.phone.trim()) return setMessage(t("wp.req.phone"));
-    if (!form.state) return setMessage(t("wp.req.state"));
-    if (!form.district.trim()) return setMessage(t("wp.req.district"));
-    if (!form.village.trim()) return setMessage(t("wp.req.village"));
-    if (!form.location) return setMessage(t("wp.req.range"));
-    if (form.skills.length === 0) return setMessage(t("wp.req.skill"));
-    if (!form.experienceYears) return setMessage(t("wp.req.experience"));
-    if (!form.expectedWage) return setMessage(t("wp.req.budget"));
-    if (!form.availability) return setMessage(t("wp.req.availability"));
-    if (!form.profilePhotoUrl) return setMessage(t("wp.req.photo"));
+    // Pichhle steps me kuch chhoot gaya ho to wahin le jaayein
+    for (const s of [1, 2]) {
+      const error = stepError(s);
+      if (error) {
+        goToStep(s);
+        return setMessage(error);
+      }
+    }
 
     const payload = {
       ...form,
@@ -324,7 +372,7 @@ export default function WorkerProfilePage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 rounded-3xl border border-yellow-500/30 bg-black/80 p-5 text-white">
+    <div className="mx-auto max-w-3xl space-y-5 rounded-3xl border border-white/10 bg-black/80 p-5 text-white">
       <h2 className="text-3xl font-black text-yellow-300">{t("wp.title")}</h2>
 
       <div className="mb-6 flex justify-center">
@@ -332,7 +380,7 @@ export default function WorkerProfilePage() {
           <img
             src={form.profilePhotoUrl || "/default-user.png"}
             alt="Profile"
-            className="h-36 w-36 rounded-full border-4 border-yellow-400 object-cover shadow-[0_0_40px_rgba(250,204,21,0.7)]"
+            className="h-36 w-36 rounded-full border-4 border-yellow-400 object-cover"
           />
 
           <SmartTrustCard
@@ -366,12 +414,27 @@ export default function WorkerProfilePage() {
         <div className="h-3 w-full overflow-hidden rounded-full bg-white/10">
           <div
             style={{ width: `${completion}%` }}
-            className="h-full rounded-full bg-gradient-to-r from-yellow-300 to-yellow-500 shadow-[0_0_20px_rgba(250,204,21,0.8)] transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-yellow-300 to-yellow-500 transition-all duration-500"
           />
         </div>
       </div>
 
       <VerifiedBadge status={form.idVerificationStatus || "PENDING"} />
+
+      {/* Step bataane wali patti */}
+      <div>
+        <p className="mb-2 text-sm font-semibold text-zinc-400">
+          {t("wp.stepOf", { step, total: TOTAL_STEPS })} · {t(step === 1 ? "wp.s1" : step === 2 ? "wp.s2" : "wp.s3")}
+        </p>
+        <div className="flex gap-2">
+          {[1, 2, 3].map((n) => (
+            <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= step ? "bg-yellow-400" : "bg-white/15"}`} />
+          ))}
+        </div>
+      </div>
+
+      {step === 1 && (
+        <>
 
       <input
         className="w-full rounded-xl bg-white/10 p-4"
@@ -427,7 +490,12 @@ export default function WorkerProfilePage() {
         ))}
       </select>
 
-      <div className="rounded-2xl border border-yellow-500/30 bg-white/5 p-4">
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
         <p className="mb-3 font-bold text-yellow-300">{t("wp.selectSkills")}</p>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -438,7 +506,7 @@ export default function WorkerProfilePage() {
               onClick={() => toggleSkill(skill)}
               className={`rounded-xl p-3 font-bold ${
                 form.skills.includes(skill)
-                  ? "bg-yellow-400 text-black shadow-[0_0_20px_rgba(250,204,21,0.8)]"
+                  ? "bg-yellow-400 text-black"
                   : "bg-white/10 text-white"
               }`}
             >
@@ -525,22 +593,30 @@ export default function WorkerProfilePage() {
         onChange={(e) => updateForm("bio", e.target.value)}
       />
 
+        </>
+      )}
+
+      {step === 3 && (
+        <>
       <input
         className="w-full rounded-xl bg-white/10 p-4"
         placeholder={t("wp.aadhaar")}
+        inputMode="numeric"
+        maxLength={14}
+        autoComplete="off"
         value={form.aadhaarNumber}
         onChange={(e) => updateForm("aadhaarNumber", e.target.value)}
       />
 
+      <p className="text-sm text-white/70">🔒 {t("wp.aadhaarPrivacy")}</p>
+
       <label className="block font-bold text-yellow-300">{t("wp.aadhaarFront")}</label>
 
+      {/* Private photo dikhayi nahi jaati; sirf ye ki upload ho gayi */}
       {form.aadhaarFrontUrl && (
-        <img
-          src={form.aadhaarFrontUrl}
-          alt="Aadhaar Front"
-          loading="lazy"
-          className="h-44 w-full rounded-2xl object-cover"
-        />
+        <p className="rounded-xl border border-green-400/40 bg-green-500/10 p-3 text-sm font-bold text-green-300">
+          ✅ {t("wp.aadhaarUploaded")}
+        </p>
       )}
 
       <input
@@ -553,13 +629,11 @@ export default function WorkerProfilePage() {
 
       <label className="block font-bold text-yellow-300">{t("wp.aadhaarBack")}</label>
 
+      {/* Private photo dikhayi nahi jaati; sirf ye ki upload ho gayi */}
       {form.aadhaarBackUrl && (
-        <img
-          src={form.aadhaarBackUrl}
-          alt="Aadhaar Back"
-          loading="lazy"
-          className="h-44 w-full rounded-2xl object-cover"
-        />
+        <p className="rounded-xl border border-green-400/40 bg-green-500/10 p-3 text-sm font-bold text-green-300">
+          ✅ {t("wp.aadhaarUploaded")}
+        </p>
       )}
 
       <input
@@ -570,14 +644,41 @@ export default function WorkerProfilePage() {
         }
       />
 
-      <button
-        type="button"
-        onClick={submit}
-        disabled={saving || uploading}
-        className="w-full rounded-2xl bg-yellow-400 py-4 font-black text-black disabled:opacity-50"
-      >
-        {uploading ? t("wp.uploadingShort") : saving ? t("wp.savingShort") : t("wp.save")}
-      </button>
+        </>
+      )}
+
+      {/* Aage / Peeche / Save */}
+      <div className="flex gap-3">
+        {step > 1 && (
+          <button
+            type="button"
+            onClick={() => goToStep(step - 1)}
+            className="rounded-2xl border border-white/20 px-6 py-4 font-bold text-white"
+          >
+            {t("pj.back")}
+          </button>
+        )}
+
+        {step < TOTAL_STEPS ? (
+          <button
+            type="button"
+            onClick={goNext}
+            disabled={uploading}
+            className="flex-1 rounded-2xl bg-yellow-400 py-4 font-black text-black disabled:opacity-50"
+          >
+            {uploading ? t("wp.uploadingShort") : t("pj.next")}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={submit}
+            disabled={saving || uploading}
+            className="flex-1 rounded-2xl bg-yellow-400 py-4 font-black text-black disabled:opacity-50"
+          >
+            {uploading ? t("wp.uploadingShort") : saving ? t("wp.savingShort") : t("wp.save")}
+          </button>
+        )}
+      </div>
 
       {message && (
         <p className="rounded-xl bg-white/10 p-3 text-yellow-200">{message}</p>
