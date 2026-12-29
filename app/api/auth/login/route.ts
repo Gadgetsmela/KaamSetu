@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { SESSION_COOKIE, sessionCookieOptions, signToken } from "@/lib/auth/jwt";
 import { BLOCKED_MESSAGE } from "@/lib/auth/activeUser";
+import { phoneCandidates } from "@/lib/auth/phone";
 import {
   DEFAULT_LANG,
   LANG_COOKIE,
@@ -26,10 +27,10 @@ export async function POST(req: Request) {
 
     const user = await prisma.user.findFirst({
       where: {
+        // 7602919614, +917602919614, 917602919614: sab ek hi number maane jaate hain
         OR: [
-          { phone: identifier },
-          { phone: `+${identifier}` },
-          { email: identifier },
+          { phone: { in: phoneCandidates(String(identifier)) } },
+          { email: String(identifier).trim() },
         ],
       },
     });
