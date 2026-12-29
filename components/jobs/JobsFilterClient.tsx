@@ -5,9 +5,15 @@ import { Search, MapPin, IndianRupee, Clock } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 
-export default function JobsFilterClient({ jobs }: { jobs: any[] }) {
+export default function JobsFilterClient({
+  jobs,
+  initialSearch = "",
+}: {
+  jobs: any[];
+  initialSearch?: string;
+}) {
   const { t } = useLanguage();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [city, setCity] = useState("");
   const [budget, setBudget] = useState("");
 
@@ -83,7 +89,7 @@ export default function JobsFilterClient({ jobs }: { jobs: any[] }) {
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-white">{t("jobs.latest")}</h2>
 
-          <span className="rounded-full border border-yellow-400/30 bg-yellow-400/10 px-3 py-1 text-xs font-semibold text-yellow-300">
+          <span className="rounded-full border border-white/10 bg-yellow-400/10 px-3 py-1 text-xs font-semibold text-yellow-300">
             {t("jobs.found", { count: filteredJobs.length })}
           </span>
         </div>
@@ -107,7 +113,7 @@ export default function JobsFilterClient({ jobs }: { jobs: any[] }) {
                 <Link
                   key={job.id}
                   href={`/worker/jobs/${job.id}`}
-                  className="group rounded-3xl border border-white/10 bg-gradient-to-br from-white/10 to-white/5 p-5 shadow-lg transition hover:border-yellow-400/40 hover:shadow-[0_0_35px_rgba(250,204,21,0.15)]"
+                  className="group rounded-3xl border border-white/10 bg-gradient-to-br from-white/10 to-white/5 p-5 shadow-lg transition hover:border-white/25"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>

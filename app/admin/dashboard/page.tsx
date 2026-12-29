@@ -95,7 +95,7 @@ export default function AdminVerificationsPage() {
         </div>
 
         {message && (
-          <div className="mb-5 rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-3 text-yellow-300">
+          <div className="mb-5 rounded-xl border border-white/10 bg-yellow-500/10 p-3 text-yellow-300">
             {message}
           </div>
         )}

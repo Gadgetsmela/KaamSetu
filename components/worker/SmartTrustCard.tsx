@@ -59,7 +59,7 @@ export default function SmartTrustCard({
   return (
     <div className="mt-4 space-y-3">
       {isTopWorker && (
-        <div className="rounded-full bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-600 px-4 py-2 text-center text-xs font-black text-black shadow-[0_0_25px_rgba(250,204,21,0.75)]">
+        <div className="rounded-full bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-600 px-4 py-2 text-center text-xs font-black text-black">
           <Crown className="mr-1 inline h-4 w-4" />
           {t("trust.top")}
         </div>

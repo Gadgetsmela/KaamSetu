@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { randomInt } from "crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionFromRequest } from "@/lib/auth/session";
@@ -17,7 +18,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   const { bookingId } = await params;
 
-  let body: { status?: unknown; progressNote?: unknown };
+  let body: { status?: unknown; progressNote?: unknown; newOtp?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -59,6 +60,17 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (status === "CANCELLED") {
     data.status = "CANCELLED";
     data.cancelledAt = new Date();
+  }
+
+  // Owner naya OTP bana sakta hai (jaise worker ne 5 baar galat OTP daala),
+  // jab tak kaam shuru nahi hua
+  if (body.newOtp === true) {
+    if (!isOwner) return fail("Only the owner can create a new OTP", 403);
+    if (booking.status !== "CONFIRMED" || booking.otpVerified) {
+      return fail("A new OTP can be made only before work starts");
+    }
+    data.otp = randomInt(100000, 1000000).toString();
+    data.otpAttempts = 0;
   }
 
   const updated = await prisma.booking.update({ where: { id: bookingId }, data });

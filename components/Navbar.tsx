@@ -62,7 +62,7 @@ export default function Navbar() {
         : "/worker/profile";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-yellow-500/20 bg-black/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-black/90 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-6">
         <Link href="/" className="flex items-center gap-2">
           <Image
@@ -71,7 +71,7 @@ export default function Navbar() {
             width={170}
             height={48}
             priority
-            className="h-11 w-auto drop-shadow-[0_0_18px_rgba(250,204,21,0.9)]"
+            className="h-11 w-auto drop-"
           />
         </Link>
 
@@ -92,7 +92,7 @@ export default function Navbar() {
             <>
               <Link
                 href="/worker/notifications"
-                className="relative flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/10 text-yellow-300 shadow-[0_0_18px_rgba(250,204,21,0.25)] hover:bg-yellow-400 hover:text-black"
+                className="relative flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/10 text-yellow-300 hover:bg-yellow-400 hover:text-black"
               >
                 <Bell size={20} />
                 <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-red-500" />
@@ -100,7 +100,7 @@ export default function Navbar() {
 
               <Link
                 href={profileHref}
-                className="flex items-center gap-2 rounded-full border border-yellow-400/70 bg-yellow-400/10 px-4 py-2 text-yellow-300 shadow-[0_0_20px_rgba(250,204,21,0.25)] hover:bg-yellow-400 hover:text-black"
+                className="flex items-center gap-2 rounded-full border border-yellow-400/70 bg-yellow-400/10 px-4 py-2 text-yellow-300 hover:bg-yellow-400 hover:text-black"
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow-400 font-black text-black">
                   {user.name?.charAt(0).toUpperCase() || "K"}
@@ -110,7 +110,7 @@ export default function Navbar() {
 
               <button
                 onClick={logout}
-                className="rounded-full bg-yellow-400 px-5 py-3 font-bold text-black shadow-[0_0_25px_rgba(250,204,21,0.8)] hover:bg-yellow-300"
+                className="rounded-full bg-yellow-400 px-5 py-3 font-bold text-black hover:bg-yellow-300"
               >
                 Logout
               </button>
@@ -129,7 +129,7 @@ export default function Navbar() {
                 </button>
 
                 {loginOpen && (
-                  <div className="absolute right-0 top-full z-[9999] mt-2 w-44 rounded-xl border border-yellow-500/20 bg-black p-2 shadow-xl">
+                  <div className="absolute right-0 top-full z-[9999] mt-2 w-44 rounded-xl border border-white/10 bg-black p-2 shadow-xl">
                     <Link href="/login?role=OWNER" className="block rounded-lg px-3 py-2 text-white hover:bg-yellow-400 hover:text-black">
                       Owner Login
                     </Link>
@@ -155,7 +155,7 @@ export default function Navbar() {
                 </button>
 
                 {signupOpen && (
-                  <div className="absolute right-0 top-full z-[9999] mt-2 w-44 rounded-xl border border-yellow-500/20 bg-black p-2 shadow-xl">
+                  <div className="absolute right-0 top-full z-[9999] mt-2 w-44 rounded-xl border border-white/10 bg-black p-2 shadow-xl">
                     <Link href="/signup?role=OWNER" className="block rounded-lg px-3 py-2 text-white hover:bg-yellow-400 hover:text-black">
                       Owner Signup
                     </Link>

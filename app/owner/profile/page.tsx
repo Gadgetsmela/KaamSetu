@@ -54,7 +54,7 @@ export default function OwnerProfilePage() {
   return (
     <div className="min-h-screen bg-black px-4 py-6 text-white">
       <div className="mx-auto max-w-4xl space-y-6">
-        <div className="rounded-3xl border border-yellow-500/30 bg-gradient-to-br from-zinc-950 to-black p-6 shadow-2xl">
+        <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-zinc-950 to-black p-6 shadow-2xl">
           <p className="text-sm font-semibold text-yellow-400">
             {t("op.kicker")}
           </p>
@@ -68,13 +68,13 @@ export default function OwnerProfilePage() {
           </p>
 
           <div className="mt-5 grid grid-cols-3 gap-3 text-center text-xs">
-            <div className="rounded-2xl border border-yellow-500/20 bg-zinc-900 p-3">
+            <div className="rounded-2xl border border-white/10 bg-zinc-900 p-3">
               ✅ {t("op.chip.verified")}
             </div>
-            <div className="rounded-2xl border border-yellow-500/20 bg-zinc-900 p-3">
+            <div className="rounded-2xl border border-white/10 bg-zinc-900 p-3">
               ⭐ {t("stats.trust")}
             </div>
-            <div className="rounded-2xl border border-yellow-500/20 bg-zinc-900 p-3">
+            <div className="rounded-2xl border border-white/10 bg-zinc-900 p-3">
               🛡️ {t("op.chip.safety")}
             </div>
           </div>

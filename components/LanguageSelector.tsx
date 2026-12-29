@@ -20,7 +20,7 @@ export default function LanguageSelector({ className = "" }: { className?: strin
         onChange={(e) => {
           if (isSupportedLang(e.target.value)) setLang(e.target.value);
         }}
-        className="rounded-full border border-yellow-400/60 bg-black px-3 py-2 text-sm font-semibold text-yellow-300 disabled:opacity-60"
+        className="rounded-full border border-white/15 bg-transparent px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
       >
         {LANGUAGES.map((item) => (
           <option key={item.code} value={item.code}>

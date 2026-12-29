@@ -2,21 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===== KaamSetu design rules =====
+   1. Peela (yellow) sirf main button aur zaroori cheez ke liye. Baaki sab shaant.
+   2. Koi glow, koi chamakti border, koi uchhalta card nahi: bharosa shaanti se aata hai.
+   3. Text hamesha saaf padha jaaye, dhoop me phone par bhi. */
+
+:root {
+  color-scheme: dark;
+  --ks-bg: #0a0a0c;
+  --ks-surface: #141418;
+  --ks-line: rgba(255, 255, 255, 0.1);
+  --ks-yellow: #facc15;
+  --ks-yellow-hover: #fde047;
+}
+
 /* ===== BODY ===== */
 
 body {
   margin: 0;
   padding: 0;
-
-  background:
-    radial-gradient(circle at top left, #1e293b 0%, #050816 40%),
-    radial-gradient(circle at bottom right, #312e81 0%, #050816 35%);
-
-  background-attachment: fixed;
-  color: white;
-  font-family: Inter, sans-serif;
+  background: var(--ks-bg);
+  color: #f4f4f5;
+  font-family: var(--font-sans), "Noto Sans", "Noto Sans Bengali", "Noto Nastaliq Urdu", system-ui, sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* ===== SCROLLBAR ===== */
@@ -26,11 +36,11 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b1120;
+  background: var(--ks-bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(#d4af37, #f7d774);
+  background: #3f3f46;
   border-radius: 999px;
 }
 
@@ -44,65 +54,29 @@ body {
   padding-right: 18px;
 }
 
-/* ===== GLASS CARD ===== */
+/* ===== CARD ===== */
 
 .card {
   position: relative;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 28px;
+  background: var(--ks-surface);
+  border: 1px solid var(--ks-line);
+  border-radius: 20px;
   padding: 24px;
-  overflow: hidden;
-
-  box-shadow:
-    0 10px 40px rgba(0, 0, 0, 0.35),
-    0 0 20px rgba(212, 175, 55, 0.08);
-
-  transition: 0.35s ease;
-}
-
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: 28px;
-
-  background:
-    linear-gradient(
-      135deg,
-      rgba(212, 175, 55, 0.5),
-      rgba(255, 255, 255, 0.05),
-      rgba(212, 175, 55, 0.3)
-    );
-
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-
-  -webkit-mask-composite: xor;
-  pointer-events: none;
+  color: #f4f4f5;
+  transition: border-color 0.2s ease;
 }
 
 .card:hover {
-  transform: translateY(-6px) scale(1.01);
-
-  box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.45),
-    0 0 35px rgba(212, 175, 55, 0.18);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 /* ===== TITLES ===== */
 
 .luxury-title {
-  font-size: 42px;
+  font-size: 40px;
   font-weight: 800;
-  line-height: 1.1;
-
-  background: linear-gradient(to right, #ffffff, #f7d774);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  line-height: 1.15;
+  color: #ffffff;
 }
 
 .section-title {
@@ -114,194 +88,149 @@ body {
 /* ===== TEXT ===== */
 
 .muted {
-  color: #cbd5e1;
+  color: #a1a1aa;
 }
 
 /* ===== INPUT ===== */
 
 .input {
   width: 100%;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 14px 16px;
   color: white;
   outline: none;
-  transition: 0.3s;
+  transition: border-color 0.2s;
 }
 
 .input:focus {
-  border-color: #d4af37;
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.12);
+  border-color: var(--ks-yellow);
 }
 
-/* ===== GOLD BUTTON ===== */
+/* ===== BUTTONS ===== */
 
 .btn-primary {
   width: 100%;
-  border-radius: 18px;
-
-  background:
-    linear-gradient(
-      135deg,
-      #d4af37,
-      #f7d774
-    );
-
-  color: #111827;
+  border-radius: 14px;
+  background: var(--ks-yellow) !important;
+  color: #0a0a0a !important;
   padding: 15px 18px;
-  font-weight: 800;
-  transition: 0.3s ease;
-
-  box-shadow:
-    0 10px 30px rgba(212, 175, 55, 0.28);
+  font-weight: 800 !important;
+  transition: background 0.2s ease;
 }
 
 .btn-primary:hover {
-  transform: scale(1.03);
-
-  box-shadow:
-    0 16px 40px rgba(212, 175, 55, 0.4);
+  background: var(--ks-yellow-hover) !important;
 }
-
-/* ===== SECONDARY BUTTON ===== */
 
 .btn-secondary {
   width: 100%;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
   color: white;
   padding: 15px 18px;
   font-weight: 700;
-  transition: 0.3s;
+  transition: border-color 0.2s, background 0.2s;
 }
 
 .btn-secondary:hover {
-  border-color: rgba(212, 175, 55, 0.35);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.04);
 }
 
-/* ===== PREMIUM BADGE ===== */
+/* ===== BADGE ===== */
 
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   border-radius: 999px;
-  padding: 8px 14px;
-  background: rgba(212, 175, 55, 0.12);
-  color: #f7d774;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e4e4e7;
   font-size: 12px;
   font-weight: 700;
-  border: 1px solid rgba(212, 175, 55, 0.22);
+  border: 1px solid var(--ks-line);
 }
 
-/* ===== GOLD GLOW ===== */
-
+/* Purani class: ab koi glow nahi */
 .gold-glow {
-  box-shadow:
-    0 0 25px rgba(212, 175, 55, 0.35);
+  box-shadow: none;
 }
-
-/* ===== FLOAT ANIMATION FOR PREMIUM STATS ===== */
-
-@keyframes float {
-  0% {
-    transform: translateY(0px);
-  }
-
-  50% {
-    transform: translateY(-6px);
-  }
-
-  100% {
-    transform: translateY(0px);
-  }
-}
-
-/* ===== MOBILE ===== */
 
 @media (max-width: 768px) {
   .luxury-title {
-    font-size: 32px;
+    font-size: 30px;
   }
 
   .card {
     padding: 18px;
-    border-radius: 22px;
+    border-radius: 18px;
   }
 }
 
-/* ✅ FORCE TEXT VISIBILITY FIX */
+/* ===== TEXT VISIBILITY (dark theme) ===== */
 
+/* Safed background wale hisse dark theme me laayein, warna safed text gayab */
 .bg-white,
 .bg-white\/90,
 .bg-white\/95 {
-  background: rgba(15, 23, 42, 0.92) !important;
-  color: #f9fafb !important;
-  border: 1px solid rgba(212, 175, 55, 0.25) !important;
+  background: rgba(20, 20, 24, 0.96) !important;
+  color: #f4f4f5 !important;
+  border: 1px solid var(--ks-line) !important;
 }
 
-.text-white,
 .text-gray-50,
 .text-gray-100,
 .text-gray-200,
-.text-gray-300,
+.text-gray-300 {
+  color: #e4e4e7 !important;
+}
+
 .text-gray-400,
 .text-gray-500,
 .text-gray-600,
 .text-gray-700,
 .text-gray-800,
 .text-gray-900 {
-  color: #f9fafb !important;
-}
-
-.card,
-.card * {
-  color: #f9fafb !important;
+  color: #a1a1aa !important;
 }
 
 input,
 textarea,
 select {
-  background: rgba(255, 255, 255, 0.08) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
   color: #ffffff !important;
-  border: 1px solid rgba(212, 175, 55, 0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--ks-yellow) !important;
+  outline: none;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #cbd5e1 !important;
+  color: #a1a1aa !important;
 }
 
-/* IMPORTANT: Only primary button force */
-.btn-primary {
-  background: linear-gradient(135deg, #d4af37, #f7d774) !important;
-  color: #111827 !important;
-  font-weight: 800 !important;
-}
-/* ===== DARK THEME: browser ke apne controls bhi dark =====
-   Isse dropdown (select) ki list, date picker aur checkbox bhi dark
-   dikhte hain. Pehle dropdown ki list safed thi aur text bhi safed,
-   isliye options padhe nahi jaate the. */
-:root {
-  color-scheme: dark;
-}
-
+/* Dropdown ki list bhi dark, padhne layak */
 select option,
 select optgroup {
-  background-color: #0f172a;
-  color: #f9fafb;
+  background-color: #18181b;
+  color: #f4f4f5;
 }
 
 select option:checked {
-  background-color: #d4af37;
-  color: #111827;
+  background-color: var(--ks-yellow);
+  color: #0a0a0a;
 }
 
-/* Halke (light) background wale hisse bhi dark theme me laayein,
-   warna un par safed text gayab ho jaata hai */
+/* Halke (light) background wale hisse dark theme me */
 .bg-gray-50,
 .bg-gray-100,
 .bg-gray-200,
@@ -311,14 +240,13 @@ select option:checked {
 .bg-slate-50,
 .bg-slate-100,
 .bg-slate-200 {
-  background: rgba(255, 255, 255, 0.1) !important;
-  color: #f9fafb !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f4f4f5 !important;
 }
 
-/* Peeli (yellow) buttons par hamesha kaala text, card ke andar bhi */
-.card .bg-yellow-400,
-.card .bg-yellow-300,
-.bg-yellow-400.text-black,
-.bg-yellow-300.text-black {
-  color: #111827 !important;
+/* Peeli (yellow) button/chip par hamesha gehra kaala text: saaf padha jaaye */
+.bg-yellow-300,
+.bg-yellow-400,
+.bg-yellow-500 {
+  color: #0a0a0a !important;
 }

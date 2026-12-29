@@ -16,11 +16,11 @@ export function JobCard({ job }: JobCardProps) {
   return (
     <Link
       href={`/jobs/${job.id}`}
-      className="group block rounded-3xl border border-yellow-400/30 bg-white/10 p-5 shadow-xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-yellow-300/70 hover:bg-white/15 hover:shadow-yellow-400/20"
+      className="group block rounded-3xl border border-white/10 bg-white/10 p-5 shadow-xl backdrop-blur-xl transition-all duration-300 hover:border-yellow-300/70 hover:bg-white/15"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-wrap gap-2">
-          <span className="rounded-full bg-yellow-400/20 px-3 py-1 text-xs font-bold text-yellow-200 ring-1 ring-yellow-400/40">
+          <span className="rounded-full bg-yellow-400/20 px-3 py-1 text-xs font-bold text-yellow-200 ring-1 ring-white/10">
             Open Job
           </span>
 
@@ -45,7 +45,7 @@ export function JobCard({ job }: JobCardProps) {
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <span className="rounded-full bg-black/30 px-4 py-2 text-xs font-bold text-yellow-200 ring-1 ring-yellow-400/30">
+        <span className="rounded-full bg-black/30 px-4 py-2 text-xs font-bold text-yellow-200 ring-1 ring-white/10">
           Budget ₹{job.budgetMin} - ₹{job.budgetMax}
         </span>
 

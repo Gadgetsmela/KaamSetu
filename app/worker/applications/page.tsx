@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getUser } from "@/lib/getUser";
 import { getT } from "@/lib/i18n/server";
 import type { MessageKey } from "@/lib/i18n/messages";
+import EmptyState from "@/components/EmptyState";
 
 const statusKeys: Record<string, MessageKey> = {
   APPLIED: "status.applied",
@@ -31,7 +32,7 @@ export default async function ApplicationsPage() {
     <div className="space-y-2">
       <h2 className="text-xl font-semibold">{t("wa.title")}</h2>
       {applications.length === 0 ? (
-        <p className="rounded-xl bg-white p-3">{t("wa.none")}</p>
+        <EmptyState icon="📝" text={t("wa.none")} actionHref="/jobs" actionLabel={t("home.footer.findJobs")} />
       ) : (
         applications.map((a) => (
           <div className="rounded-xl bg-white p-3" key={a.id}>

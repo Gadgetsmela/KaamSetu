@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getUser } from "@/lib/getUser";
+import { timingSafeEqual } from "crypto";
+
+const MAX_OTP_ATTEMPTS = 5;
+
+function sameCode(a: string, b: string) {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
 
 export async function POST(
   req: NextRequest,
@@ -78,9 +87,30 @@ export async function POST(
 
     // Schema me field ka naam `otp` hai (pehle code `otpCode` padhta tha,
     // jo exist nahi karta, isliye OTP kabhi match hi nahi hota tha).
-    if (!booking.otp || booking.otp !== otpCode) {
+    // 6 ank ka OTP andaze se na toda ja sake: 5 galat koshish ke baad band.
+    // Owner ko naya OTP banana hoga.
+    if (booking.otpAttempts >= MAX_OTP_ATTEMPTS) {
       return NextResponse.json(
-        { success: false, message: "Invalid OTP" },
+        { success: false, message: "Too many wrong OTP attempts. Ask the owner for a new OTP." },
+        { status: 429 }
+      );
+    }
+
+    if (!booking.otp || !sameCode(booking.otp, otpCode)) {
+      const updated = await prisma.booking.update({
+        where: { id: bookingId },
+        data: { otpAttempts: { increment: 1 } },
+        select: { otpAttempts: true },
+      });
+      const left = Math.max(0, MAX_OTP_ATTEMPTS - updated.otpAttempts);
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            left > 0
+              ? `Wrong OTP. ${left} attempt(s) left.`
+              : "Too many wrong OTP attempts. Ask the owner for a new OTP.",
+        },
         { status: 400 }
       );
     }

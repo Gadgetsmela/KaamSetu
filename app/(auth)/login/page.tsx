@@ -77,6 +77,12 @@ export default function LoginPage() {
           </button>
         </div>
 
+        <div className="-mt-2 text-right">
+          <Link href="/forgot-password" className="text-sm text-yellow-600 underline">
+            {t("auth.forgot")}
+          </Link>
+        </div>
+
         <button
           type="submit"
           disabled={loading}

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getUser } from "@/lib/getUser";
 import { getT } from "@/lib/i18n/server";
+import EmptyState from "@/components/EmptyState";
 
 export default async function SavedJobsPage() {
   const user = await getUser();
@@ -21,7 +22,7 @@ export default async function SavedJobsPage() {
     <div className="space-y-2">
       <h2 className="text-xl font-semibold">{t("ws.title")}</h2>
       {savedJobs.length === 0 ? (
-        <p className="rounded-xl bg-white p-3">{t("ws.none")}</p>
+        <EmptyState icon="🔖" text={t("ws.none")} actionHref="/jobs" actionLabel={t("home.footer.findJobs")} />
       ) : (
         savedJobs.map((s) => (
           <Link key={s.id} href={`/worker/jobs/${s.jobId}`} className="block rounded-xl bg-white p-3">
